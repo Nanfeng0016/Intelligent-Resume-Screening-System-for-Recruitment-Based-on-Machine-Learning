@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5f7">
   <title>{% block title %}招聘简历智能筛选系统{% endblock %} · Demo</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -16,11 +17,11 @@
         <small>机器学习 · 课程设计演示版</small>
       </span>
     </a>
-    <nav class="nav">
-      <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'index' else '' }}">仪表盘</a>
-      <a href="{{ url_for('jobs_list') }}" class="{{ 'active' if active == 'jobs' else '' }}">岗位管理</a>
-      <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model' else '' }}">模型评估</a>
-      <a href="{{ url_for('guide') }}" class="{{ 'active' if active == 'guide' else '' }}">操作指南</a>
+    <nav class="nav" aria-label="主导航">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'index' else '' }}"{% if active == 'index' %} aria-current="page"{% endif %}>仪表盘</a>
+      <a href="{{ url_for('jobs_list') }}" class="{{ 'active' if active == 'jobs' else '' }}"{% if active == 'jobs' %} aria-current="page"{% endif %}>岗位管理</a>
+      <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model' else '' }}"{% if active == 'model' %} aria-current="page"{% endif %}>模型评估</a>
+      <a href="{{ url_for('guide') }}" class="{{ 'active' if active == 'guide' else '' }}"{% if active == 'guide' %} aria-current="page"{% endif %}>操作指南</a>
     </nav>
   </div>
 </header>
