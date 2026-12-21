@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}岗位管理{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1>岗位管理</h1>
+    <p class="page-sub">一个岗位对应一套筛选要求与一份简历池，可随时修改要求并重新筛选。</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{{ url_for('demo_init') }}" class="inline-form">
+      <button type="submit" class="btn btn-ghost">一键初始化演示岗位</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('job_new') }}">＋ 新建岗位</a>
+  </div>
+</div>
+
+{% if jobs %}
+<div class="table-wrap">
+  <table class="data-table data-table-jobs">
+    <thead>
+      <tr>
+        <th>岗位名称</th>
+        <th>类别</th>
+        <th>硬性要求</th>
+        <th>核心技能要求</th>
+        <th>简历数</th>
+        <th>更新时间</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>
+          <a class="job-title-link" href="{{ url_for('job_results', job_id=job.id) }}">{{ job.title }}</a>
+        </td>
+        <td><span class="badge badge-info">{{ job.category_name }}</span></td>
+        <td>
+          <div class="req-line">{{ job.min_edu }}及以上 · {% if job.min_years and job.min_years > 0 %}{{ job.min_years | num(1) }} 年以上{% else %}年限不限{% endif %}</div>
+          {% if job.must_skills %}
+          <div class="req-line muted">必备技能：{{ job.must_skills | joinlist('、') }}</div>
+          {% endif %}
+        </td>
+        <td>
+          <div class="chip-row">
+            {% for s in job.required_skills[:6] %}
+              <span class="chip chip-required">{{ s }}</span>
+            {% endfor %}
+            {% if job.required_skills | length > 6 %}
+              <span class="chip chip-more">+{{ job.required_skills | length - 6 }}</span>
+            {% endif %}
+          </div>
+        </td>
+        <td><strong>{{ job.candidate_count }}</strong></td>
+        <td class="nowrap">{{ job.updated_at }}</td>
+        <td>
+          <div class="btn-row">
+            <a class="btn btn-small btn-primary" href="{{ url_for('job_results', job_id=job.id) }}">进入筛选</a>
+            <a class="btn btn-small btn-ghost" href="{{ url_for('job_edit', job_id=job.id) }}">编辑</a>
+            <form method="post" action="{{ url_for('job_delete', job_id=job.id) }}" class="inline-form" onsubmit="return confirm('确定删除岗位“{{ job.title }}”及其全部候选人记录吗？');">
+              <button type="submit" class="btn btn-small btn-danger">删除</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>还没有岗位</h3>
+  <p>点击“一键初始化演示岗位”可自动创建 4 个示例岗位并导入示例简历；也可以手动创建岗位并粘贴 JD 自动解析。</p>
+  <div class="btn-row center">
+    <form method="post" action="{{ url_for('demo_init') }}" class="inline-form">
+      <button type="submit" class="btn btn-primary">一键初始化演示岗位</button>
+    </form>
+    <a class="btn btn-ghost" href="{{ url_for('job_new') }}">手动新建岗位</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

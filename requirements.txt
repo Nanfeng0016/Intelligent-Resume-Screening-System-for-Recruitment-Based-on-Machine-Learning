@@ -1,0 +1,11 @@
+# 核心依赖（本 Demo 在 Python 3.7.9 下验证：Flask 2.2.5 / numpy 1.21.6 / scikit-learn 1.0.2 / jieba 0.42.1 / joblib 1.3.2）
+Flask>=2.0
+numpy>=1.21
+scikit-learn>=1.0
+jieba>=0.42.1
+joblib>=1.0
+
+# 可选：PDF 文本提取（没有 pdftotext 时使用）
+# pypdf>=3.0
+# 可选：重新生成示例 PDF（tools/make_samples.py）
+# matplotlib>=3.5

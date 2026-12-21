@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.name or candidate.filename }} · 候选人详情{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{{ url_for('job_results', job_id=job.id) }}#candidates">← 返回“{{ job.title }}”筛选结果</a></div>
+    <h1>
+      {{ candidate.name or '（未识别姓名）' }}
+      {% if screen %}
+        <span class="badge badge-{{ screen.verdict | verdict_class }}">{{ screen.verdict }}</span>
+      {% else %}
+        <span class="badge badge-low">待筛选</span>
+      {% endif %}
+    </h1>
+    <p class="page-sub">应聘岗位：{{ job.title }}（{{ job.category_name }}） · 文件：{{ candidate.filename }} · 入库时间：{{ candidate.created_at }}</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{{ url_for('candidate_delete', candidate_id=candidate.id) }}" class="inline-form" onsubmit="return confirm('确定删除候选人“{{ candidate.name or candidate.filename }}”的全部记录吗？');">
+      <button type="submit" class="btn btn-danger btn-small">删除候选人</button>
+    </form>
+    <a class="btn btn-primary btn-small" href="{{ url_for('job_results', job_id=job.id) }}#candidates">返回列表</a>
+  </div>
+</div>
+
+{% if not screen %}
+<div class="flash flash-warning">该候选人尚未生成筛选结果，请在筛选结果页点击“按当前要求重新筛选”。</div>
+{% else %}
+{% set desc = screen.description %}
+{% set conf_labels = {'name': '姓名', 'education': '学历', 'school': '院校', 'major': '专业', 'years': '工作年限', 'skills': '技能', 'projects': '项目经历', 'certs': '证书'} %}
+{% set tier_labels = {'model': '模型预测概率', 'similarity': '简历与岗位文本相似度', 'rule': '规则综合评分'} %}
+
+<div class="detail-grid">
+  <div class="detail-col">
+    <section class="card">
+      <div class="card-head">
+        <h2>综合评分</h2>
+        <span class="hint">满分 100 分</span>
+      </div>
+      <div class="score-hero">
+        <div>
+          <span class="score-big score-{{ screen.match_score | score_class }}">{{ screen.match_score | num(1) }}</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="score-hero-meta">
+          <span class="badge badge-{{ screen.verdict | verdict_class }}">{{ screen.verdict }}</span>
+          <span class="hint">判定阈值：≥ {{ RECOMMEND_THRESHOLD | num(0) }} 推荐面试 · ≥ {{ REVIEW_THRESHOLD | num(0) }} 建议进一步查看</span>
+        </div>
+      </div>
+      <div class="progress progress-thick"><div class="progress-bar progress-{{ screen.match_score | score_class }}" style="width: {{ [screen.match_score, 100] | min }}%"></div></div>
+
+      <div class="tier-list">
+        {% for key in ['model', 'similarity', 'rule'] %}
+        {% set t = desc.tiers.get(key, {'score': 0, 'weight': 0}) %}
+        <div class="tier-row">
+          <div class="tier-head">
+            <span>{{ tier_labels[key] }}</span>
+            <span class="tier-nums">得分 {{ t.score | num(3) }} × 权重 {{ t.weight | num(2) }} = <b>{{ (t.score * t.weight * 100) | num(1) }}</b> 分</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-mid" style="width: {{ [t.score * 100, 100] | min }}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="hard-box {{ 'hard-box-pass' if screen.hard_pass else 'hard-box-fail' }}">
+        <div class="hard-box-title">{{ '✓ 硬性条件通过' if screen.hard_pass else '✗ 硬性条件未通过' }}</div>
+        {% if screen.hard_pass %}
+          <p>学历、工作年限与必备技能均满足岗位要求。</p>
+        {% else %}
+          <ul>
+            {% for reason in screen.hard_fail_reasons %}<li>{{ reason }}</li>{% endfor %}
+          </ul>
+          <p class="muted">硬性条件未通过的候选人排序时排在通过者之后，且规则评分按 0 计。</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>岗位技能匹配</h2></div>
+      <div class="skill-block">
+        <div class="skill-block-head">
+          <span>必备技能（硬性门槛）</span>
+          <span class="muted">缺失 {{ desc.hard.missing_must | length }} 项即未通过</span>
+        </div>
+        {% if job.must_skills %}
+        {% set matched_must = [] %}
+        {% for s in job.must_skills %}{% if s not in desc.hard.missing_must %}{% set _ = matched_must.append(s) %}{% endif %}{% endfor %}
+        <div class="chip-row">
+          {% for s in matched_must %}<span class="chip chip-hit">✓ {{ s }}</span>{% endfor %}
+          {% for s in desc.hard.missing_must %}<span class="chip chip-miss">✗ 缺 {{ s }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">岗位未设置必备技能。</p>
+        {% endif %}
+      </div>
+      <div class="skill-block">
+        <div class="skill-block-head">
+          <span>核心技能要求</span>
+          <span class="muted">覆盖率 {{ desc.required_coverage | pct(0) }}</span>
+        </div>
+        {% if desc.matched_required or desc.missing_required %}
+        <div class="chip-row">
+          {% for s in desc.matched_required %}<span class="chip chip-hit">✓ {{ s }}</span>{% endfor %}
+          {% for s in desc.missing_required %}<span class="chip chip-miss">✗ 缺 {{ s }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">岗位未设置核心技能要求。</p>
+        {% endif %}
+      </div>
+      <div class="skill-block">
+        <div class="skill-block-head">
+          <span>加分技能</span>
+          <span class="muted">覆盖率 {{ desc.preferred_coverage | pct(0) }}</span>
+        </div>
+        {% if desc.matched_preferred or desc.missing_preferred %}
+        <div class="chip-row">
+          {% for s in desc.matched_preferred %}<span class="chip chip-hit">✓ {{ s }}</span>{% endfor %}
+          {% for s in desc.missing_preferred %}<span class="chip chip-neutral">— {{ s }}</span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">岗位未设置加分技能。</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>七维手工特征</h2>
+        <span class="hint">非负加权后与 TF-IDF 文本特征共同输入模型</span>
+      </div>
+      <div class="feature-bars">
+        {% for name, val in desc.hand.items() %}
+        <div class="feature-bar-row">
+          <span class="feature-bar-label">{{ name }}</span>
+          <div class="progress"><div class="progress-bar progress-high" style="width: {{ [val * 100, 100] | min }}%"></div></div>
+          <span class="feature-bar-value">{{ val | num(2) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="card-foot">
+        <span class="hint">模型关注到的简历关键词：</span>
+        {% if desc.evidence_words %}
+          <span class="chip-row">
+            {% for w in desc.evidence_words %}<span class="chip chip-neutral">{{ w }}</span>{% endfor %}
+          </span>
+        {% else %}
+          <span class="muted">无</span>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="detail-col">
+    <section class="card">
+      <div class="card-head">
+        <h2>候选人画像</h2>
+        <span class="hint">由简历文本自动抽取</span>
+      </div>
+      <dl class="profile-grid">
+        <div><dt>姓名</dt><dd>{{ candidate.name or '—' }}</dd></div>
+        <div><dt>学历</dt><dd>{{ candidate.education or '—' }}</dd></div>
+        <div><dt>毕业院校</dt><dd>{{ candidate.school or '—' }}</dd></div>
+        <div><dt>专业</dt><dd>{{ candidate.major or '—' }}</dd></div>
+        <div><dt>毕业年份</dt><dd>{{ candidate.grad_year or '—' }}</dd></div>
+        <div><dt>工作年限</dt><dd>{{ candidate.years if candidate.years is not none else 0 }} 年</dd></div>
+        <div><dt>项目数量</dt><dd>{{ candidate.project_count }}</dd></div>
+        <div><dt>证书数量</dt><dd>{{ candidate.cert_count }}</dd></div>
+      </dl>
+      <div class="profile-section">
+        <h3>抽取出的人工特征要点</h3>
+        <div class="mini-grid">
+          <div><span>专业相关度</span><b>{{ desc.major_score | num(2) }}</b></div>
+          <div><span>学历匹配度</span><b>{{ desc.edu_score | num(2) }}</b></div>
+          <div><span>年限匹配度</span><b>{{ desc.years_score | num(2) }}</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>技能与经历</h2>
+      </div>
+      <div class="profile-section">
+        <h3>专业技能</h3>
+        {% if candidate.skills %}
+          <div class="chip-row">
+            {% for s in candidate.skills %}<span class="chip chip-required">{{ s }}</span>{% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">未识别到技能关键词。</p>
+        {% endif %}
+      </div>
+      <div class="profile-section">
+        <h3>项目经历</h3>
+        {% if candidate.projects %}
+          <ul class="bullet-list">
+            {% for p in candidate.projects %}<li>{{ p }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">未识别到项目经历。</p>
+        {% endif %}
+      </div>
+      <div class="profile-section">
+        <h3>证书</h3>
+        {% if candidate.certs %}
+          <div class="chip-row">
+            {% for c in candidate.certs %}<span class="chip chip-neutral">{{ c }}</span>{% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">未识别到相关证书。</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>解析质量</h2>
+        <span class="hint">字段完整性提示</span>
+      </div>
+      <div class="conf-grid">
+        {% for key, label in conf_labels.items() %}
+        <span class="conf-item {{ 'conf-ok' if candidate.confidence.get(key) else 'conf-miss' }}">{{ '✓' if candidate.confidence.get(key) else '✗' }} {{ label }}</span>
+        {% endfor %}
+      </div>
+      {% if candidate.warnings %}
+      <div class="warn-box">
+        <div class="warn-box-title">解析提醒</div>
+        <ul>
+          {% for w in candidate.warnings %}<li>{{ w }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if candidate.pii_findings %}
+      <p class="hint pii-note">检测到 {{ candidate.pii_findings | joinlist('、') }} 等个人信息，入库文本与展示结果已自动脱敏。</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>简历原文（已脱敏）</h2>
+        <span class="hint">{{ candidate.filename }}</span>
+      </div>
+      <pre class="raw-text">{{ candidate.text }}</pre>
+    </section>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

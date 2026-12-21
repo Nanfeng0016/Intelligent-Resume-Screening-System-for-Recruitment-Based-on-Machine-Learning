@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · 筛选结果{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{{ url_for('jobs_list') }}">岗位管理</a><span>/</span>{{ job.title }}</div>
+    <h1>{{ job.title }} <span class="badge badge-info">{{ job.category_name }}</span></h1>
+    <p class="page-sub">
+      硬性要求：{{ job.min_edu }}及以上 · {% if job.min_years and job.min_years > 0 %}{{ job.min_years | num(1) }} 年以上{% else %}工作年限不限{% endif %}
+      {% if job.must_skills %} · 必备技能：{{ job.must_skills | joinlist('、') }}{% endif %}
+    </p>
+    <p class="page-sub muted">
+      模型：{{ model_info.selected_label or (MODEL_LABELS.get(model_info.selected, model_info.selected) if model_info.selected else '未训练') }}
+      {% if model_info.metrics and model_info.selected %}{% set m = model_info.metrics.get(model_info.selected) %}{% if m %} · 验证集 F1 {{ m.f1 | num(3) }} · AUC {{ m.auc | num(3) }}{% endif %}{% endif %}
+      · 权重：模型 {{ job.weights.model | num(2) }} / 相似度 {{ job.weights.similarity | num(2) }} / 规则 {{ job.weights.rule | num(2) }}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost btn-small" href="{{ url_for('job_edit', job_id=job.id) }}">编辑岗位</a>
+    <button type="button" class="btn btn-ghost btn-small" id="scrollUploadBtn">上传简历</button>
+    <a class="btn btn-primary btn-small" href="{{ url_for('export_job', job_id=job.id) }}">导出 CSV</a>
+  </div>
+</div>
+
+<section class="stat-grid stat-grid-5">
+  <div class="stat-card">
+    <span class="stat-label">简历总数</span>
+    <strong class="stat-value">{{ stats.total }}</strong>
+  </div>
+  <div class="stat-card stat-card-pass">
+    <span class="stat-label">通过硬性条件</span>
+    <strong class="stat-value">{{ stats.passed }}</strong>
+  </div>
+  <div class="stat-card stat-card-recommend">
+    <span class="stat-label">推荐进入面试</span>
+    <strong class="stat-value">{{ stats.recommended }}</strong>
+  </div>
+  <div class="stat-card stat-card-review">
+    <span class="stat-label">建议进一步查看</span>
+    <strong class="stat-value">{{ stats.review }}</strong>
+  </div>
+  <div class="stat-card stat-card-fail">
+    <span class="stat-label">未通过硬性条件</span>
+    <strong class="stat-value">{{ stats.failed }}</strong>
+  </div>
+</section>
+
+<section class="card upload-card" id="uploadCard">
+  <div class="card-head">
+    <h2>上传简历</h2>
+    <span class="hint">支持 PDF / DOCX / TXT，一次可选多份，上传后自动解析并生成筛选结果</span>
+  </div>
+  <form id="uploadForm" class="upload-form" method="post" action="{{ url_for('upload_resumes', job_id=job.id) }}" enctype="multipart/form-data">
+    <label class="file-drop" for="fileInput" id="fileDrop">
+      <input type="file" id="fileInput" name="files" multiple accept=".pdf,.docx,.txt">
+      <span class="file-drop-icon">＋</span>
+      <span class="file-drop-text" id="fileDropText">点击选择简历文件，或将文件拖到此处</span>
+      <span class="file-drop-sub" id="fileNames">未选择文件（单次最多 20 份，单次总大小不超过 10MB）</span>
+    </label>
+    <div class="upload-actions">
+      <button type="submit" class="btn btn-primary" id="uploadBtn">上传并筛选</button>
+      <span class="hint">相同文件再次上传会覆盖更新原记录</span>
+    </div>
+  </form>
+  <div class="upload-tools">
+    <form method="post" action="{{ url_for('load_samples', job_id=job.id) }}" class="inline-form">
+      <button type="submit" class="btn btn-ghost btn-small" {{ 'disabled' if sample_count == 0 else '' }}>导入示例简历（{{ sample_count }} 份）</button>
+    </form>
+    <form method="post" action="{{ url_for('rescreen_job', job_id=job.id) }}" class="inline-form">
+      <button type="submit" class="btn btn-ghost btn-small">按当前要求重新筛选</button>
+    </form>
+    {% if stats.total > 0 %}
+    <form method="post" action="{{ url_for('clear_job', job_id=job.id) }}" class="inline-form" onsubmit="return confirm('确定清空该岗位下全部简历与筛选记录吗？此操作不可恢复。');">
+      <button type="submit" class="btn btn-danger btn-small">清空简历池</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="candidates">
+  <div class="section-head">
+    <h2>候选人排序 <small class="muted">硬性条件通过者优先，同组按匹配度从高到低</small></h2>
+  </div>
+
+  {% if rows %}
+  <div class="filter-bar">
+    <div class="filter-chips" id="filterChips">
+      <button type="button" class="filter-chip active" data-filter="all">全部 <span>{{ stats.total }}</span></button>
+      <button type="button" class="filter-chip" data-filter="recommend">推荐进入面试 <span>{{ stats.recommended }}</span></button>
+      <button type="button" class="filter-chip" data-filter="review">建议进一步查看 <span>{{ stats.review }}</span></button>
+      <button type="button" class="filter-chip" data-filter="fail">未通过 <span>{{ stats.failed }}</span></button>
+      {% if stats.total - stats.screened > 0 %}
+      <button type="button" class="filter-chip" data-filter="pending">待筛选 <span>{{ stats.total - stats.screened }}</span></button>
+      {% endif %}
+    </div>
+    <input type="search" id="candidateSearch" class="search-input" placeholder="搜索姓名、院校、专业或技能">
+  </div>
+
+  <div class="cand-list" id="candList">
+    <div class="cand-row cand-head">
+      <div>排名</div>
+      <div>候选人</div>
+      <div>技能匹配</div>
+      <div>硬性条件</div>
+      <div>匹配度</div>
+      <div>操作</div>
+    </div>
+    {% for item in rows %}
+    {% set cand = item.candidate %}
+    {% set screen = item.screen %}
+    {% set desc = screen.description if screen else {} %}
+    <div class="cand-row" data-rank="{{ item.rank }}"
+         data-verdict="{% if not screen %}pending{% elif not screen.hard_pass %}fail{% elif screen.verdict.startswith('推荐') %}recommend{% elif '进一步' in screen.verdict %}review{% else %}other{% endif %}"
+         data-search="{{ ((cand.name or '') ~ ' ' ~ (cand.school or '') ~ ' ' ~ (cand.major or '') ~ ' ' ~ (cand.filename or '') ~ ' ' ~ (cand.skills | joinlist(' '))) | lower }}">
+      <div class="cand-rank">#{{ item.rank }}</div>
+      <div class="cand-main">
+        <div class="cand-name">
+          {{ cand.name or '（未识别姓名）' }}
+          {% if screen %}
+            <span class="badge badge-{{ screen.verdict | verdict_class }}">{{ screen.verdict }}</span>
+          {% else %}
+            <span class="badge badge-low">待筛选</span>
+          {% endif %}
+        </div>
+        <div class="cand-sub">
+          {{ cand.education or '学历未识别' }} · {{ cand.school or '院校未识别' }} · {{ cand.major or '专业未识别' }} · {{ cand.years if cand.years is not none else 0 }} 年经验
+        </div>
+        <div class="cand-file">{{ cand.filename }}</div>
+      </div>
+      <div class="cand-skills">
+        {% if desc %}
+          <div class="chip-row">
+            {% for s in desc.matched_required[:5] %}<span class="chip chip-hit">{{ s }}</span>{% endfor %}
+            {% if desc.matched_required | length > 5 %}<span class="chip chip-more">+{{ desc.matched_required | length - 5 }}</span>{% endif %}
+            {% for s in desc.missing_required[:4] %}<span class="chip chip-miss">缺 {{ s }}</span>{% endfor %}
+            {% if desc.missing_required | length > 4 %}<span class="chip chip-more">+{{ desc.missing_required | length - 4 }}</span>{% endif %}
+            {% if not desc.matched_required and not desc.missing_required %}<span class="muted">未设置必备技能</span>{% endif %}
+          </div>
+          <div class="cand-skills-meta">核心技能覆盖 {{ desc.required_coverage | pct(0) }}{% if desc.preferred_coverage %} · 加分覆盖率 {{ desc.preferred_coverage | pct(0) }}{% endif %}</div>
+        {% else %}
+          <span class="muted">尚未生成筛选结果</span>
+        {% endif %}
+      </div>
+      <div class="cand-hard">
+        {% if screen and screen.hard_pass %}
+          <span class="hard-status hard-pass">✓ 通过</span>
+          <div class="hard-note">学历 / 年限 / 必备技能均满足</div>
+        {% elif screen %}
+          <span class="hard-status hard-fail">✗ 未通过</span>
+          <div class="hard-note">{{ screen.hard_fail_reasons[:2] | joinlist('；') }}</div>
+        {% else %}
+          <span class="muted">—</span>
+        {% endif %}
+      </div>
+      <div class="cand-score">
+        {% if screen %}
+          <span class="score-value score-{{ screen.match_score | score_class }}">{{ screen.match_score | num(1) }}</span>
+          <div class="progress"><div class="progress-bar progress-{{ screen.match_score | score_class }}" style="width: {{ [screen.match_score, 100] | min }}%"></div></div>
+          <div class="score-detail">模型 {{ (screen.model_score * 100) | num(0) }} · 相似度 {{ (screen.similarity * 100) | num(0) }} · 规则 {{ (screen.rule_score * 100) | num(0) }}</div>
+        {% else %}
+          <span class="muted">—</span>
+        {% endif %}
+      </div>
+      <div class="cand-actions">
+        <a class="btn btn-small btn-ghost" href="{{ url_for('candidate_detail', candidate_id=cand.id, job_id=job.id) }}">查看详情</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-filter" id="emptyFilter" hidden>
+    <p>没有符合当前筛选条件的候选人。</p>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>简历池还是空的</h3>
+    <p>可以点击上方“上传简历”选择本地文件，或点击“导入示例简历”快速载入系统合成的演示简历。</p>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var form = document.getElementById('uploadForm');
+  if (!form) return;
+  var input = document.getElementById('fileInput');
+  var drop = document.getElementById('fileDrop');
+  var names = document.getElementById('fileNames');
+  var text = document.getElementById('fileDropText');
+  var btn = document.getElementById('uploadBtn');
+
+  function showNames() {
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) {
+      names.textContent = '未选择文件（单次最多 20 份，单次总大小不超过 10MB）';
+      text.textContent = '点击选择简历文件，或将文件拖到此处';
+      return;
+    }
+    var totalMb = files.reduce(function (sum, f) { return sum + f.size; }, 0) / (1024 * 1024);
+    names.textContent = '已选择 ' + files.length + ' 份，共 ' + totalMb.toFixed(2) + ' MB：' +
+      files.slice(0, 3).map(function (f) { return f.name; }).join('、') +
+      (files.length > 3 ? ' 等' : '');
+    text.textContent = '已选择文件，点击“上传并筛选”开始处理';
+  }
+
+  input.addEventListener('change', showNames);
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    drop.addEventListener(evt, function (e) { e.preventDefault(); drop.classList.add('dragging'); });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    drop.addEventListener(evt, function (e) { e.preventDefault(); drop.classList.remove('dragging'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      showNames();
+    }
+  });
+  form.addEventListener('submit', function () {
+    if (!input.files || !input.files.length) return;
+    btn.disabled = true;
+    btn.textContent = '正在解析并筛选，请稍候…';
+  });
+
+  // 筛选与搜索
+  var chips = document.getElementById('filterChips');
+  var search = document.getElementById('candidateSearch');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#candList .cand-row:not(.cand-head)'));
+  var empty = document.getElementById('emptyFilter');
+  var activeFilter = 'all';
+
+  function applyFilter() {
+    var keyword = (search.value || '').trim().toLowerCase();
+    var visible = 0;
+    rows.forEach(function (row) {
+      var okFilter = activeFilter === 'all' || row.dataset.verdict === activeFilter;
+      var okSearch = !keyword || (row.dataset.search || '').indexOf(keyword) !== -1;
+      var show = okFilter && okSearch;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  if (chips) {
+    chips.addEventListener('click', function (e) {
+      var target = e.target.closest('.filter-chip');
+      if (!target) return;
+      activeFilter = target.dataset.filter || 'all';
+      chips.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.toggle('active', c === target); });
+      applyFilter();
+    });
+  }
+  if (search) search.addEventListener('input', applyFilter);
+
+  var scrollBtn = document.getElementById('scrollUploadBtn');
+  if (scrollBtn) {
+    scrollBtn.addEventListener('click', function () {
+      document.getElementById('uploadCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  }
+})();
+</script>
+{% endblock %}

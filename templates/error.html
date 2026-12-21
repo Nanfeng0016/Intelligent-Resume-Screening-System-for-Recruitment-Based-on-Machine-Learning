@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}出错了 · {{ code }}{% endblock %}
+{% block content %}
+
+<section class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ message }}</h1>
+  <p class="page-sub">
+    {% if code == 413 %}
+      单次上传的文件总大小超过了限制，请减少文件数量或压缩文件后重试。
+    {% elif code == 404 %}
+      你访问的页面或记录可能已被删除，或者链接地址有误。
+    {% else %}
+      系统处理请求时遇到了问题，请稍后重试。
+    {% endif %}
+  </p>
+  <div class="btn-row center">
+    <a class="btn btn-primary" href="{{ url_for('index') }}">返回仪表盘</a>
+    <a class="btn btn-ghost" href="{{ url_for('jobs_list') }}">前往岗位管理</a>
+  </div>
+</section>
+
+{% endblock %}

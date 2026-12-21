@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1>{{ page_title }}</h1>
+    <p class="page-sub">岗位要求既用于硬性过滤，也作为模型匹配与文本相似度的计算依据。</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('jobs_list') }}">← 返回岗位列表</a>
+  </div>
+</div>
+
+<section class="card jd-card">
+  <div class="card-head">
+    <h2>从岗位描述自动填充</h2>
+    <span class="hint">可选：粘贴 JD 后自动识别类别、学历、年限与技能</span>
+  </div>
+  <div class="jd-row">
+    <textarea id="jdText" rows="6" placeholder="粘贴岗位描述（JD），例如：&#10;岗位名称：Java 后端开发工程师&#10;岗位职责：...&#10;任职要求：本科及以上学历，计算机相关专业，3年以上开发经验，熟悉 Spring Boot、MySQL、Redis 等..."></textarea>
+    <div class="jd-side">
+      <label for="jdCategory">岗位类别</label>
+      <select id="jdCategory">
+        <option value="">自动识别</option>
+        {% for cat in CATEGORY_ORDER %}
+          <option value="{{ cat }}">{{ category_display(cat) }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="btn btn-ghost" id="parseJdBtn">解析 JD 并填充</button>
+      <span class="hint">解析结果只做自动填充，提交前请在下方核对。</span>
+    </div>
+  </div>
+  <div id="jdMessage" class="form-message"></div>
+</section>
+
+<form method="post" action="{{ url_for('job_save') }}" id="jobForm" class="card job-form">
+  <div class="card-head">
+    <h2>岗位信息</h2>
+    {% if job.id %}<span class="hint">保存后，该岗位下已有简历会自动重新筛选</span>{% endif %}
+  </div>
+
+  {% if job.id %}
+  <input type="hidden" name="job_id" value="{{ job.id }}">
+  {% endif %}
+
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="title">岗位名称 <span class="required">*</span></label>
+      <input type="text" id="title" name="title" required maxlength="60" value="{{ job.title }}" placeholder="例如：Java 后端开发工程师">
+    </div>
+    <div class="form-field">
+      <label for="category">岗位类别 <span class="required">*</span></label>
+      <select id="category" name="category" required>
+        {% for cat in CATEGORY_ORDER %}
+          <option value="{{ cat }}" {{ 'selected' if job.category == cat else '' }}>{{ category_display(cat) }}</option>
+        {% endfor %}
+      </select>
+      <span class="help">决定使用哪一个类别模型进行排序与判定。</span>
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label for="description">岗位描述</label>
+    <textarea id="description" name="description" rows="6" placeholder="岗位职责与任职要求的文本描述；模型会用它计算与简历文本的相似度">{{ job.description }}</textarea>
+  </div>
+
+  <div class="form-grid form-grid-3">
+    <div class="form-field">
+      <label for="min_edu">最低学历要求</label>
+      <select id="min_edu" name="min_edu">
+        {% for edu in ['高中', '大专', '本科', '硕士', '博士'] %}
+          <option value="{{ edu }}" {{ 'selected' if job.min_edu == edu else '' }}>{{ edu }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="min_years">最低工作年限（年）</label>
+      <input type="number" id="min_years" name="min_years" min="0" max="40" step="0.5" value="{{ '' if job.min_years is none else job.min_years }}" placeholder="0 表示不限">
+    </div>
+    <div class="form-field">
+      <label for="majors">专业要求</label>
+      <input type="text" id="majors" name="majors" value="{{ job.majors | join(', ') }}" placeholder="多个专业用逗号分隔，留空表示不限">
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label for="must_skills">必备技能（硬性门槛）</label>
+    <input type="text" id="must_skills" name="must_skills" value="{{ job.must_skills | join(', ') }}" placeholder="多个技能用逗号分隔，例如：JAVA, SPRING BOOT, MYSQL">
+    <span class="help">简历缺少其中任意一项即直接判定“未通过硬性条件”；留空表示不设技能硬门槛。</span>
+  </div>
+  <div class="form-field">
+    <label for="required_skills">核心技能要求（模型特征 + 匹配度计算）</label>
+    <input type="text" id="required_skills" name="required_skills" value="{{ job.required_skills | join(', ') }}" placeholder="例如：JAVA, SPRING BOOT, SPRING CLOUD, MYSQL, REDIS, MYBATIS, DOCKER">
+    <span class="help">这些技能会加入 7 维手工特征并参与技能覆盖率计算；建议填写岗位最相关的 5~10 项。</span>
+  </div>
+  <div class="form-field">
+    <label for="preferred_skills">加分技能</label>
+    <input type="text" id="preferred_skills" name="preferred_skills" value="{{ job.preferred_skills | join(', ') }}" placeholder="例如：KAFKA, RABBITMQ, KUBERNETES, ELASTICSEARCH">
+    <span class="help">命中会提升覆盖率得分，但不会作为硬性门槛。</span>
+  </div>
+
+  <div class="form-subhead">综合得分权重</div>
+  <div class="form-grid form-grid-3">
+    <div class="form-field">
+      <label for="weight_model">模型预测权重</label>
+      <input type="number" id="weight_model" name="weight_model" min="0" step="0.05" value="{{ job.weights.get('model', 0.5) }}">
+    </div>
+    <div class="form-field">
+      <label for="weight_similarity">文本相似度权重</label>
+      <input type="number" id="weight_similarity" name="weight_similarity" min="0" step="0.05" value="{{ job.weights.get('similarity', 0.25) }}">
+    </div>
+    <div class="form-field">
+      <label for="weight_rule">规则评分权重</label>
+      <input type="number" id="weight_rule" name="weight_rule" min="0" step="0.05" value="{{ job.weights.get('rule', 0.25) }}">
+    </div>
+  </div>
+  <p class="help">三项权重无需手动归一化，计算时系统会按比例换算；总和必须大于 0。默认 0.50 / 0.25 / 0.25。</p>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ '保存修改并重新筛选' if job.id else '创建岗位' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('jobs_list') }}">取消</a>
+  </div>
+</form>
+
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var parseBtn = document.getElementById('parseJdBtn');
+  var jdMessage = document.getElementById('jdMessage');
+  var form = document.getElementById('jobForm');
+
+  function setMessage(text, kind) {
+    jdMessage.textContent = text || '';
+    jdMessage.className = 'form-message' + (kind ? ' ' + kind : '');
+  }
+
+  function setList(selector, items) {
+    var el = form.querySelector(selector);
+    if (el) el.value = (items || []).join(', ');
+  }
+
+  parseBtn.addEventListener('click', function () {
+    var text = document.getElementById('jdText').value.trim();
+    if (!text) {
+      setMessage('请先粘贴岗位描述文本。', 'error');
+      return;
+    }
+    parseBtn.disabled = true;
+    setMessage('正在解析 JD...', '');
+    fetch('{{ url_for("api_parse_jd") }}', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: text, category: document.getElementById('jdCategory').value})
+    }).then(function (resp) { return resp.json(); }).then(function (data) {
+      if (!data.ok) {
+        setMessage(data.error || '解析失败，请检查输入。', 'error');
+        return;
+      }
+      var cfg = data.config;
+      if (cfg.title) form.querySelector('#title').value = cfg.title;
+      if (cfg.category) form.querySelector('#category').value = cfg.category;
+      if (cfg.description) form.querySelector('#description').value = cfg.description;
+      if (cfg.min_edu) form.querySelector('#min_edu').value = cfg.min_edu;
+      if (cfg.min_years !== undefined && cfg.min_years !== null) form.querySelector('#min_years').value = cfg.min_years;
+      setList('#majors', cfg.majors);
+      setList('#must_skills', cfg.must_skills);
+      setList('#required_skills', cfg.required_skills);
+      setList('#preferred_skills', cfg.preferred_skills);
+      setMessage('已根据 JD 自动填充（类别识别：' + (cfg.category_name || cfg.category) + '），请核对后保存。', 'success');
+    }).catch(function () {
+      setMessage('解析请求失败，请确认服务正在运行。', 'error');
+    }).finally(function () {
+      parseBtn.disabled = false;
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}仪表盘{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">简历解析 · 人岗匹配 · 智能排序</span>
+    <h1>把简历初筛交给模型，<br>把最终判断留给你</h1>
+    <p>面向机器学习、后端、数据分析、前端四类技术岗位：上传 PDF / DOCX / TXT 简历，自动抽取关键字段、
+      执行学历/年限/技能硬性过滤，再用机器学习模型概率、TF-IDF 文本相似度与规则评分综合打分排序，
+      并给出可解释的匹配依据。</p>
+    <div class="hero-actions">
+      <form method="post" action="{{ url_for('demo_init') }}" class="inline-form">
+        <button type="submit" class="btn btn-primary">一键初始化演示岗位</button>
+      </form>
+      <a class="btn btn-ghost" href="{{ url_for('job_new') }}">新建岗位</a>
+      <a class="btn btn-ghost" href="{{ url_for('model_page') }}">查看模型评估</a>
+    </div>
+    <p class="hero-note">演示数据全部为程序合成的虚构简历，不包含任何真实个人信息。</p>
+  </div>
+  <div class="hero-panel">
+    <div class="hero-panel-title">筛选流程</div>
+    <ol class="flow-list">
+      <li><span>1</span>岗位配置或解析 JD</li>
+      <li><span>2</span>上传并解析简历文件</li>
+      <li><span>3</span>硬性条件过滤</li>
+      <li><span>4</span>模型得分 + 文本相似度 + 规则评分</li>
+      <li><span>5</span>排序、查看依据并导出 CSV</li>
+    </ol>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">岗位数量</span>
+    <strong class="stat-value">{{ stats.jobs }}</strong>
+    <span class="stat-hint">已创建的招聘岗位</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">已录入简历</span>
+    <strong class="stat-value">{{ stats.candidates }}</strong>
+    <span class="stat-hint">全部岗位累计</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">筛选记录</span>
+    <strong class="stat-value">{{ stats.screens }}</strong>
+    <span class="stat-hint">解析后即时生成</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">四类模型平均 F1</span>
+    <strong class="stat-value">{{ avg_f1 | num(3) if avg_f1 is not none else '—' }}</strong>
+    <span class="stat-hint">合成测试集评估结果</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>四大岗位类别模型</h2>
+    <a class="link-more" href="{{ url_for('model_page') }}">查看完整评估指标 →</a>
+  </div>
+  {% if best_models %}
+  <div class="model-grid">
+    {% for m in best_models %}
+    <div class="model-card">
+      <div class="model-card-head">
+        <span class="model-category">{{ m.name }}</span>
+        <span class="badge badge-info">{{ m.label }}</span>
+      </div>
+      <div class="model-metrics">
+        <div><span>F1</span><b>{{ m.f1 | num(3) }}</b></div>
+        <div><span>AUC</span><b>{{ m.auc | num(3) }}</b></div>
+        <div><span>命中率@前20%</span><b>{{ m.hit20 | pct(0) }}</b></div>
+      </div>
+      <a class="model-link" href="{{ url_for('model_page') }}#cat-{{ m.category }}">模型对比详情</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>尚未检测到模型评估结果，请先运行 <code>python train.py</code> 或在“模型评估”页重新训练。</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>最近岗位</h2>
+    <a class="link-more" href="{{ url_for('jobs_list') }}">全部岗位 →</a>
+  </div>
+  {% if jobs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>岗位</th>
+          <th>类别</th>
+          <th>学历要求</th>
+          <th>年限要求</th>
+          <th>简历数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs[:5] %}
+        <tr>
+          <td><strong>{{ job.title }}</strong></td>
+          <td>{{ job.category_name }}</td>
+          <td>{{ job.min_edu }}及以上</td>
+          <td>{% if job.min_years and job.min_years > 0 %}{{ job.min_years | num(1) }} 年{% else %}不限{% endif %}</td>
+          <td>{{ job.candidate_count }}</td>
+          <td>
+            <a class="btn btn-small btn-primary" href="{{ url_for('job_results', job_id=job.id) }}">进入筛选</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>还没有岗位</h3>
+    <p>点击上方“一键初始化演示岗位”，系统会自动创建 4 个示例岗位并导入示例简历。</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>系统特点</h2>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>结构化解析</h3>
+      <p>兼容 PDF / DOCX / TXT，抽取姓名、学历、院校、专业、工作年限、技能、项目与证书，并对手机号、邮箱、身份证号自动脱敏。</p>
+    </div>
+    <div class="feature-card">
+      <h3>硬性条件先行</h3>
+      <p>学历、工作年限和必备技能不满足要求时直接判定未通过，并明确列出原因，避免模型分数掩盖硬性门槛。</p>
+    </div>
+    <div class="feature-card">
+      <h3>模型 + 规则综合排序</h3>
+      <p>TF-IDF 文本相似度、机器学习分类概率与岗位规则评分按权重融合，支持在岗位配置中调整权重。</p>
+    </div>
+    <div class="feature-card">
+      <h3>可解释的结果</h3>
+      <p>每份简历都给出命中/缺失技能、三路得分明细、模型关注的关键词以及抽取置信度，方便人工复核。</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
