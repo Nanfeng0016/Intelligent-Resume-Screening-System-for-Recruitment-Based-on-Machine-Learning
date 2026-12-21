@@ -31,9 +31,11 @@
 
 ```powershell
 # 在本目录下执行
-D:\Anaconda3\python.exe -m pip install -r requirements.txt
-D:\Anaconda3\python.exe app.py
+python -m pip install -r requirements.txt
+python app.py
 ```
+
+> 若 `python` 未指向已安装依赖的解释器，请替换为实际解释器路径（本机测试使用 Anaconda Python 3.7.9）。
 
 看到 `Running on http://127.0.0.1:5000` 后，用浏览器打开 <http://127.0.0.1:5000> 即可。
 如需在局域网内访问，可用 `set FLASK_HOST=0.0.0.0` 后启动；默认端口 5000，可通过 `PORT` 环境变量修改。
@@ -41,8 +43,8 @@ D:\Anaconda3\python.exe app.py
 ### 2. 可选：重新生成示例与模型
 
 ```powershell
-D:\Anaconda3\python.exe train.py        # 重新生成合成数据并训练 4 个岗位类别模型
-D:\Anaconda3\python.exe tools\make_samples.py   # 生成 32 份示例简历（TXT/DOCX/PDF）
+python train.py        # 重新生成合成数据并训练 4 个岗位类别模型
+python tools\make_samples.py   # 生成 32 份示例简历（TXT/DOCX/PDF）
 ```
 
 模型文件在 `models/`，训练指标在 `models/summary.json`。首次启动若缺少模型，应用会自动运行训练。
