@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}{{ '编辑岗位' if editing else '新建岗位' }}{% endblock %}
 {% block content %}
 
 <div class="page-head">
   <div>
-    <h1>{{ page_title }}</h1>
+    <h1>{{ '编辑岗位' if editing else '新建岗位' }}</h1>
     <p class="page-sub">岗位要求既用于硬性过滤，也作为模型匹配与文本相似度的计算依据。</p>
   </div>
   <div class="page-actions">
@@ -31,7 +31,7 @@
       <span class="hint">解析结果只做自动填充，提交前请在下方核对。</span>
     </div>
   </div>
-  <div id="jdMessage" class="form-message"></div>
+  <div id="jdMessage" class="form-message" role="status" aria-live="polite"></div>
 </section>
 
 <form method="post" action="{{ url_for('job_save') }}" id="jobForm" class="card job-form">
@@ -148,6 +148,7 @@
       return;
     }
     parseBtn.disabled = true;
+    parseBtn.setAttribute('aria-busy', 'true');
     setMessage('正在解析 JD...', '');
     fetch('{{ url_for("api_parse_jd") }}', {
       method: 'POST',
@@ -173,6 +174,7 @@
       setMessage('解析请求失败，请确认服务正在运行。', 'error');
     }).finally(function () {
       parseBtn.disabled = false;
+      parseBtn.removeAttribute('aria-busy');
     });
   });
 })();

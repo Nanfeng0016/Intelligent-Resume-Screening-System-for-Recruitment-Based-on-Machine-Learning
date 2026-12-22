@@ -86,12 +86,12 @@
   {% if rows %}
   <div class="filter-bar">
     <div class="filter-chips" id="filterChips">
-      <button type="button" class="filter-chip active" data-filter="all">全部 <span>{{ stats.total }}</span></button>
-      <button type="button" class="filter-chip" data-filter="recommend">推荐进入面试 <span>{{ stats.recommended }}</span></button>
-      <button type="button" class="filter-chip" data-filter="review">建议进一步查看 <span>{{ stats.review }}</span></button>
-      <button type="button" class="filter-chip" data-filter="fail">未通过 <span>{{ stats.failed }}</span></button>
+      <button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">全部 <span>{{ stats.total }}</span></button>
+      <button type="button" class="filter-chip" data-filter="recommend" aria-pressed="false">推荐进入面试 <span>{{ stats.recommended }}</span></button>
+      <button type="button" class="filter-chip" data-filter="review" aria-pressed="false">建议进一步查看 <span>{{ stats.review }}</span></button>
+      <button type="button" class="filter-chip" data-filter="fail" aria-pressed="false">未通过 <span>{{ stats.failed }}</span></button>
       {% if stats.total - stats.screened > 0 %}
-      <button type="button" class="filter-chip" data-filter="pending">待筛选 <span>{{ stats.total - stats.screened }}</span></button>
+      <button type="button" class="filter-chip" data-filter="pending" aria-pressed="false">待筛选 <span>{{ stats.total - stats.screened }}</span></button>
       {% endif %}
     </div>
     <input type="search" id="candidateSearch" class="search-input" placeholder="搜索姓名、院校、专业或技能">
@@ -221,6 +221,7 @@
   form.addEventListener('submit', function () {
     if (!input.files || !input.files.length) return;
     btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
     btn.textContent = '正在解析并筛选，请稍候…';
   });
 
@@ -249,7 +250,10 @@
       var target = e.target.closest('.filter-chip');
       if (!target) return;
       activeFilter = target.dataset.filter || 'all';
-      chips.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.toggle('active', c === target); });
+      chips.querySelectorAll('.filter-chip').forEach(function (c) {
+        c.classList.toggle('active', c === target);
+        c.setAttribute('aria-pressed', c === target ? 'true' : 'false');
+      });
       applyFilter();
     });
   }
