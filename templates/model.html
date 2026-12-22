@@ -2,16 +2,17 @@
 {% block title %}模型评估{% endblock %}
 {% block content %}
 {% set field_labels = {'name': '姓名', 'education': '学历', 'school': '院校', 'major': '专业', 'years': '工作年限', 'skills': '技能', 'projects': '项目经历', 'certs': '证书'} %}
-{% set compare_labels = {'tfidf_with_hand': 'TF-IDF + 手工特征', 'count_with_hand': '词频向量 + 手工特征', 'tfidf_unweighted': 'TF-IDF（无手工特征）'} %}
+{% set compare_labels = {'tfidf_with_hand': 'TF-IDF + 手工特征（加权）', 'count_with_hand': '词频向量 + 手工特征（加权）', 'tfidf_no_hand': 'TF-IDF（无手工特征）', 'tfidf_unweighted': 'TF-IDF + 手工特征（不加权）'} %}
+{% set layout_titles = {'A': 'A 标准标题式', 'B': 'B 方括号标签式', 'C': 'C 技能前置式', 'D': 'D 竖线表格式'} %}
 
 <div class="page-head">
   <div>
     <h1>模型评估</h1>
-    <p class="page-sub">四类岗位分别训练独立分类器；横向对比四种候选模型，按测试集 F1 优先、AUC 次之自动选择。</p>
+    <p class="page-sub">四类岗位分别训练独立分类器；每类在验证集上为 4 种候选模型选择参数，并按验证集 F1 优先、AUC 次之选择主模型；再用训练+验证集重训并在独立测试集上做最终评估。</p>
     {% if summary.generated_at %}<p class="page-sub muted">最近训练时间：{{ summary.generated_at }}</p>{% endif %}
   </div>
   <div class="page-actions">
-    <form method="post" action="{{ url_for('model_retrain') }}" class="inline-form" onsubmit="return confirm('将重新生成合成数据并训练 4×4 个模型，大约需要十几秒，确定继续吗？');">
+    <form method="post" action="{{ url_for('model_retrain') }}" class="inline-form" onsubmit="return confirm('将重新训练四类岗位模型并更新评估结果（约 15-25 秒），确定继续吗？');">
       <button type="submit" class="btn btn-primary">重新训练全部模型</button>
     </form>
   </div>
@@ -19,10 +20,47 @@
 
 {% if summary.models %}
 <div class="notice-card">
-  <strong>关于数据与指标的说明：</strong>
-  训练与测试数据均为程序合成的脱敏虚构简历（{{ summary.data.source }}，每类 {{ summary.data.per_category }} 条，正例比例 {{ summary.data.positive_rate | pct(0) }}，随机种子 {{ summary.data.seed }}），
-  正例标签为“通过初筛 / 综合拟合度排名前 {{ summary.data.positive_rate | pct(0) }}”。字段抽取 100% 的准确率来自同模板合成数据的 A/B/C 三种排版，用于验证解析链路正确性，不代表在真实简历上的泛化能力。
+  <strong>数据与评估口径：</strong>
+  训练与测试数据均为程序合成的脱敏虚构简历（{{ summary.data.source }}）。清洗后 {{ summary.data.clean_rows }} 条（原始 {{ summary.data.raw_rows }} 条，去重移除 {{ summary.data.duplicates_removed }} 条），每类 {{ summary.data.per_category }} 条，正例 {{ summary.data.positive }} 条 / 负例 {{ summary.data.negative }} 条（正例率 {{ summary.data.positive_rate | pct(0) }}），随机种子 {{ summary.data.seed }}。
+  {% if summary.data.label_definition %}<br><strong>标签口径：</strong>{{ summary.data.label_definition }}。{% endif %}
+  <br>字段抽取准确率来自 A/B/C/D 四种排版的合成标注样本（每类 80 条，共 {{ summary.extraction.total_samples if summary.extraction else 320 }} 条），用于核验解析规则与合成模板的对齐程度；示例文件检查另见下方。以上指标只说明可复现基线，不代表真实简历场景的泛化性能。
 </div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>基准数据集</h2>
+    <span class="hint">dataset_version：{{ summary.data.dataset_version }}</span>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="stat-label">清洗后样本</span>
+      <strong class="stat-value">{{ summary.dataset_stats.clean_rows }}</strong>
+      <span class="stat-hint">原始 {{ summary.dataset_stats.raw_rows }} 条，去重移除 {{ summary.dataset_stats.duplicates_removed }} 条</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">正例 / 负例</span>
+      <strong class="stat-value">{{ summary.dataset_stats.label_counts.positive }} / {{ summary.dataset_stats.label_counts.negative }}</strong>
+      <span class="stat-hint">正例率 {{ summary.data.positive_rate | pct(0) }}（通过初筛）</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">岗位类别覆盖</span>
+      <strong class="stat-value">{{ summary.dataset_stats.by_category | length }} 类</strong>
+      <span class="stat-hint">每类 {{ summary.dataset_stats.n_per_category }} 条</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">排版覆盖</span>
+      <strong class="stat-value">{{ summary.dataset_stats.by_layout | length }} 种</strong>
+      <span class="stat-hint">A–D 四类模板</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chip-row">
+      {% for key, count in summary.dataset_stats.by_layout.items() %}
+      <span class="badge badge-info">{{ layout_titles.get(key, key) }} · {{ count.n }} 条</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
 <section class="section">
   <div class="section-head"><h2>四类岗位模型对比</h2></div>
@@ -30,16 +68,19 @@
     {% for cat in CATEGORY_ORDER %}
     {% set info = summary.models.get(cat) %}
     {% if info %}
+    {% set selected_metric = info.metrics.get(info.selected) or {} %}
+    {% set cm = selected_metric.get('confusion_matrix') %}
     <section class="card model-detail-card" id="cat-{{ cat }}">
       <div class="card-head">
         <h2>{{ category_display(cat) }} <span class="badge badge-info">{{ info.selected_label or MODEL_LABELS.get(info.selected, info.selected) }}</span></h2>
-        <span class="hint">选中模型：{{ info.selected }} · F1 {{ info.metrics.get(info.selected).f1 | num(3) }}</span>
+        <span class="hint">选中模型：{{ info.selected_label or MODEL_LABELS.get(info.selected, info.selected) }} · 测试集 F1 {{ selected_metric.f1 | num(3) }}</span>
       </div>
       <div class="table-wrap">
         <table class="data-table compact-table">
           <thead>
             <tr>
               <th>候选模型</th>
+              <th>验证集选参</th>
               <th>准确率</th>
               <th>精确率</th>
               <th>召回率</th>
@@ -53,6 +94,10 @@
               <td>
                 <strong>{{ MODEL_LABELS.get(name, name) }}</strong>
                 {% if name == info.selected %}<span class="badge badge-high">已选中</span>{% endif %}
+              </td>
+              <td>
+                {% set params = info.selected_params.get(name) or {} %}
+                {% if params %}{% for key, value in params.items() %}{{ key }}={{ value }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}—{% endif %}
               </td>
               <td>{{ metric.accuracy | num(3) }}</td>
               <td>{{ metric.precision | num(3) }}</td>
@@ -75,21 +120,47 @@
           <div><span>Hit@30%</span><b>{{ info.ranking.hit_at_30pct | pct(0) }}</b></div>
           <div><span>基础正例率</span><b>{{ info.ranking.base_rate | pct(0) }}</b></div>
         </div>
-        <p class="help">训练集 {{ info.split.train }} 条（正例 {{ info.split.positive_train }}） · 测试集 {{ info.split.test }} 条（正例 {{ info.split.positive_test }}）。Hit@20% 指按模型概率从高到低取前 20% 的简历时，其中正例占比。</p>
+        <p class="help">每类按 60% / 20% / 20% 分层划分：训练集 {{ info.split.train }} 条（正例 {{ info.split.positive_train }}） · 验证集 {{ info.split.val }} 条（正例 {{ info.split.positive_val }}） · 测试集 {{ info.split.test }} 条（正例 {{ info.split.positive_test }}）。验证集用于选参与选择主模型，测试集仅用于最终评估；Hit@20% 指按模型概率从高到低取前 20% 的简历时，其中正例占比。</p>
+        {% if info.ranking.match %}
+        <h3>综合匹配度排序命中率</h3>
+        <div class="mini-grid mini-grid-6">
+          <div><span>Hit@10%</span><b>{{ info.ranking.match.hit_at_10pct | pct(0) }}</b></div>
+          <div><span>Lift@10%</span><b>{{ info.ranking.match.lift_at_10pct | num(2) }}</b></div>
+          <div><span>Hit@20%</span><b>{{ info.ranking.match.hit_at_20pct | pct(0) }}</b></div>
+          <div><span>Lift@20%</span><b>{{ info.ranking.match.lift_at_20pct | num(2) }}</b></div>
+          <div><span>Hit@30%</span><b>{{ info.ranking.match.hit_at_30pct | pct(0) }}</b></div>
+          <div><span>基础正例率</span><b>{{ info.ranking.match.base_rate | pct(0) }}</b></div>
+        </div>
+        <p class="help">综合匹配度按模型概率 {{ info.ranking.match_weights.model | pct(0) }} + TF-IDF 文本相似度 {{ info.ranking.match_weights.similarity | pct(0) }} + 规则评分 {{ info.ranking.match_weights.rule | pct(0) }} 融合，与线上三路评分公式一致；本项未叠加硬性门槛过滤。</p>
+        {% endif %}
       </div>
 
+      {% if cm %}
       <div class="model-sub">
-        <h3>特征方案对比（逻辑回归）</h3>
+        <h3>选中模型混淆矩阵（测试集）</h3>
+        <div class="mini-grid mini-grid-4">
+          <div><span>真负例 TN</span><b>{{ cm.tn }}</b></div>
+          <div><span>假正例 FP</span><b>{{ cm.fp }}</b></div>
+          <div><span>假负例 FN</span><b>{{ cm.fn }}</b></div>
+          <div><span>真正例 TP</span><b>{{ cm.tp }}</b></div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="model-sub">
+        <h3>特征方案与类别加权对比（逻辑回归）</h3>
         <div class="table-wrap">
           <table class="data-table compact-table">
             <thead>
-              <tr><th>特征方案</th><th>准确率</th><th>F1</th><th>AUC</th></tr>
+              <tr><th>特征方案</th><th>准确率</th><th>精确率</th><th>召回率</th><th>F1</th><th>AUC</th></tr>
             </thead>
             <tbody>
               {% for key, metric in info.comparisons.items() %}
               <tr>
                 <td>{{ compare_labels.get(key, key) }}</td>
                 <td>{{ metric.accuracy | num(3) }}</td>
+                <td>{{ metric.precision | num(3) }}</td>
+                <td>{{ metric.recall | num(3) }}</td>
                 <td>{{ metric.f1 | num(3) }}</td>
                 <td>{{ metric.auc | num(3) }}</td>
               </tr>
@@ -108,7 +179,7 @@
 <section class="section">
   <div class="section-head">
     <h2>简历字段抽取准确率</h2>
-    <span class="hint">合成数据共 {{ summary.extraction.total_samples }} 条（{{ summary.extraction.layouts | joinlist(' / ') }}）</span>
+    <span class="hint">合成标注样本共 {{ summary.extraction.total_samples }} 条（{{ summary.extraction.layouts | joinlist(' / ') }}）</span>
   </div>
   <div class="card">
     <div class="table-wrap">
@@ -116,8 +187,8 @@
         <thead>
           <tr>
             <th>字段</th>
-            {% for layout in ['A', 'B', 'C'] %}
-              <th>{{ layout }} 排版</th>
+            {% for layout in ['A', 'B', 'C', 'D'] %}
+              <th>{{ layout_titles.get(layout, layout) }}</th>
             {% endfor %}
             <th>总体</th>
           </tr>
@@ -126,7 +197,7 @@
           {% for field in summary.extraction.fields %}
           <tr>
             <td><strong>{{ field_labels.get(field, field) }}</strong></td>
-            {% for layout in ['A', 'B', 'C'] %}
+            {% for layout in ['A', 'B', 'C', 'D'] %}
               {% set by_layout = summary.extraction.by_layout.get(layout, {}) %}
               <td>{{ by_layout.get('accuracy', {}).get(field) | pct(1) }}</td>
             {% endfor %}
@@ -136,6 +207,40 @@
         </tbody>
       </table>
     </div>
+    <p class="help">评估集：{{ summary.extraction.evaluation_set }}；每类 80 条，四布局循环覆盖。</p>
+  </div>
+</section>
+{% endif %}
+
+{% if summary.document_extraction %}
+<section class="section">
+  <div class="section-head">
+    <h2>示例文件文本抽取检查</h2>
+    <span class="hint">TXT / DOCX / PDF 文件级检查</span>
+  </div>
+  <div class="card">
+    <div class="mini-grid mini-grid-4">
+      <div><span>示例文件</span><b>{{ summary.document_extraction.total_files }}</b></div>
+      <div><span>文本抽取成功</span><b>{{ summary.document_extraction.text_extracted }}</b></div>
+      <div><span>核心字段齐全</span><b>{{ summary.document_extraction.core_fields_present }}</b></div>
+      <div><span>检查口径</span><b>文本可用性</b></div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table compact-table">
+        <thead><tr><th>格式</th><th>文件数</th><th>文本抽取成功</th><th>核心字段齐全</th></tr></thead>
+        <tbody>
+          {% for fmt, bucket in summary.document_extraction.by_format.items() %}
+          <tr>
+            <td><strong>{{ fmt | upper }}</strong></td>
+            <td>{{ bucket.total }}</td>
+            <td>{{ bucket.text_extracted }}</td>
+            <td>{{ bucket.fields_present }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="help">{{ summary.document_extraction.note }}</p>
   </div>
 </section>
 {% endif %}
@@ -149,6 +254,7 @@
         <li><strong>文本特征：</strong>{{ summary.feature_settings.text }}</li>
         <li><strong>手工特征（7 维）：</strong>{{ summary.feature_settings.hand | joinlist('、') }}</li>
         <li><strong>综合得分权重：</strong>模型 {{ summary.feature_settings.weights.model | num(2) }} / 相似度 {{ summary.feature_settings.weights.similarity | num(2) }} / 规则 {{ summary.feature_settings.weights.rule | num(2) }}，可在每个岗位中单独调整。</li>
+        <li><strong>特征方案对比：</strong>使用逻辑回归比较 TF-IDF + 手工特征（加权）、词频向量 + 手工特征（加权）、TF-IDF（无手工特征）、TF-IDF + 手工特征（不加权）四种方案。</li>
       </ul>
     </div>
     <div class="card">
@@ -156,12 +262,13 @@
       <ul class="bullet-list">
         <li><strong>正负样本：</strong>约 {{ summary.data.positive_rate | pct(0) }} 正例，其余为负例。</li>
         <li><strong>不均衡处理：</strong>{{ summary.imbalance_handling }}</li>
-        <li><strong>模型选择规则：</strong>对每个岗位类别比较逻辑回归、线性 SVM（概率校准）、朴素贝叶斯、随机森林，按测试集 F1 优先、AUC 次之选择最终模型。</li>
-        <li><strong>特征方案对比：</strong>使用逻辑回归比较 TF-IDF + 手工特征、词频向量 + 手工特征、TF-IDF 无手工特征三种方案。</li>
+        <li><strong>数据划分与调参：</strong>{{ summary.training_config.split }}；{{ summary.training_config.tuning }}。</li>
+        <li><strong>模型选择规则：</strong>{{ summary.training_config.selection_rule }}；候选模型为逻辑回归、线性 SVM（概率校准）、朴素贝叶斯、随机森林。</li>
       </ul>
     </div>
   </div>
 </section>
+
 {% else %}
 <div class="empty-state">
   <h3>尚未检测到模型评估结果</h3>

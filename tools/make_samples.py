@@ -4,7 +4,7 @@
 用法：python tools/make_samples.py
 输出：sample_resumes/<category>/sample_<category>_<序号>.<扩展名>
 说明：数据均由 pipeline.data_gen 随机生成，姓名、院校、联系方式均为虚构，
-      不包含任何真实个人信息，仅用于功能演示与测试。
+      不包含任何真实个人信息，仅用于测试与示例。
 """
 import random
 import sys

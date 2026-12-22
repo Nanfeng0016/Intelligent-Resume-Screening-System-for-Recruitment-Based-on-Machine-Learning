@@ -258,7 +258,7 @@ def split_sections(text):
 
 
 def _extract_name(text, sections):
-    m = re.search(r"姓名\s*[:：]\s*([\u4e00-\u9fa5·A-Za-z]{2,12})", text)
+    m = re.search(r"姓名\s*[:：|｜]\s*([\u4e00-\u9fa5·A-Za-z]{2,12})", text)
     if m:
         return m.group(1)
     for line in text.split("\n"):
@@ -280,7 +280,9 @@ def _extract_degree(text):
 
 
 def _extract_school(edu_text):
-    m = re.search(r"(?:毕业院校|毕业学校|就读院校|学校|院校)\s*[:：]\s*([^\s，,。；;|]{2,20})", edu_text)
+    m = re.search(
+        r"(?:毕业院校|毕业学校|就读院校|学校|院校)\s*[:：|｜]\s*([^\s，,。；;|]{2,20})",
+        edu_text)
     if m:
         val = m.group(1).strip()
         if len(val) >= 2:
@@ -294,9 +296,9 @@ def _extract_school(edu_text):
 
 
 def _extract_major(edu_text, full_text):
-    m = re.search(r"专业\s*[:：]\s*([^\s，,。；;|]{2,20})", edu_text)
+    m = re.search(r"专业\s*[:：|｜]\s*([^\s，,。；;|]{2,20})", edu_text)
     if not m:
-        m = re.search(r"专业\s*[:：]\s*([^\s，,。；;|]{2,20})", full_text)
+        m = re.search(r"专业\s*[:：|｜]\s*([^\s，,。；;|]{2,20})", full_text)
     if m:
         val = m.group(1).strip()
         if val:
@@ -314,7 +316,7 @@ def _extract_major(edu_text, full_text):
 
 
 def _extract_grad_year(edu_text, full_text):
-    m = re.search(r"(?:毕业时间|毕业年份)\s*[:：]?\s*((?:19|20)\d{2})", full_text)
+    m = re.search(r"(?:毕业时间|毕业年份)\s*[:：|｜]?\s*((?:19|20)\d{2})", full_text)
     if m:
         return int(m.group(1))
     years = re.findall(r"((?:19|20)\d{2})", edu_text)
@@ -327,7 +329,7 @@ def years_from_text(text):
     """识别工作年限。优先读“工作年限：X年”，否则用工作经历的起止日期推断。"""
     if not text:
         return 0.0, "missing"
-    m = re.search(r"工作年限\s*[:：]?\s*(\d+(?:\.\d+)?)\s*年", text)
+    m = re.search(r"工作年限\s*[:：|｜]?\s*(\d+(?:\.\d+)?)\s*年", text)
     if m:
         return float(m.group(1)), "explicit"
     if re.search(r"应届|无正式工作经验|暂无正式工作经验", text):
@@ -362,7 +364,7 @@ def years_from_text(text):
 def _extract_projects(proj_text):
     if not proj_text:
         return []
-    titles = re.findall(r"项目名称\s*[:：]\s*([^；;，,\n]+)", proj_text)
+    titles = re.findall(r"项目名称\s*[:：|｜]\s*([^；;，,\n|]+)", proj_text)
     if titles:
         return [t.strip() for t in titles if t.strip()]
     numbered = re.findall(r"(?m)^\s*\d+\s*[.、．)）]\s*(.+)$", proj_text)

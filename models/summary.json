@@ -1,16 +1,177 @@
 {
-  "generated_at": "2026-12-21 10:25:27",
+  "generated_at": "2026-12-22 10:22:21",
+  "summary_version": 2,
   "data": {
-    "source": "合成脱敏简历（非真实简历）",
+    "source": "合成脱敏简历（程序生成，非真实简历）",
     "per_category": 500,
     "positive_rate": 0.23,
     "seed": 42,
+    "raw_rows": 2020,
+    "clean_rows": 2000,
+    "positive": 460,
+    "negative": 1540,
+    "duplicates_removed": 20,
+    "layouts": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "layout_labels": [
+      "A 标准标题式",
+      "B 方括号标签式",
+      "C 技能前置式",
+      "D 竖线表格式"
+    ],
+    "label_definition": "按综合拟合度排序，前 0.23 记为正样本",
+    "dataset_version": "benchmark-v1",
+    "note": "训练/测试数据为程序合成脱敏简历，指标不代表真实招聘场景效果"
+  },
+  "dataset_stats": {
+    "generated_at": "2026-12-22 10:22:19",
+    "dataset_version": "benchmark-v1",
+    "source": "合成脱敏简历（程序生成，非真实简历）",
+    "label_definition": "按综合拟合度排序，前 0.23 记为正样本",
+    "seed": 42,
+    "n_per_category": 500,
+    "positive_rate": 0.23,
     "layouts": [
       "A 标准标题式",
       "B 方括号标签式",
-      "C 技能前置式"
+      "C 技能前置式",
+      "D 竖线表格式"
     ],
-    "note": "通过初筛标签 = 综合拟合度排名前 23%"
+    "raw_rows": 2020,
+    "clean_rows": 2000,
+    "duplicates_removed": 20,
+    "empty_text_removed": 0,
+    "invalid_labels_removed": 0,
+    "invalid_json_before": 0,
+    "missing_before": {
+      "text": 0,
+      "name": 0,
+      "education": 0,
+      "school": 0,
+      "major": 0,
+      "category": 0,
+      "layout": 0,
+      "grad_year": 0,
+      "years": 0,
+      "fit": 0,
+      "label": 0,
+      "skills_json": 5,
+      "projects_json": 348,
+      "certs_json": 338
+    },
+    "missing_after": {
+      "text": 0,
+      "name": 0,
+      "education": 0,
+      "school": 0,
+      "major": 0,
+      "category": 0,
+      "layout": 0,
+      "grad_year": 0,
+      "years": 0,
+      "fit": 0,
+      "label": 0
+    },
+    "label_counts": {
+      "positive": 460,
+      "negative": 1540,
+      "positive_rate": 0.23
+    },
+    "by_category": {
+      "ml": {
+        "n": 500,
+        "positive": 115,
+        "negative": 385,
+        "positive_rate": 0.23,
+        "mean_text_length": 439.2
+      },
+      "backend": {
+        "n": 500,
+        "positive": 115,
+        "negative": 385,
+        "positive_rate": 0.23,
+        "mean_text_length": 458.2
+      },
+      "data": {
+        "n": 500,
+        "positive": 115,
+        "negative": 385,
+        "positive_rate": 0.23,
+        "mean_text_length": 429.1
+      },
+      "frontend": {
+        "n": 500,
+        "positive": 115,
+        "negative": 385,
+        "positive_rate": 0.23,
+        "mean_text_length": 413.9
+      }
+    },
+    "by_layout": {
+      "A": {
+        "n": 466,
+        "positive": 104,
+        "negative": 362,
+        "positive_rate": 0.2232,
+        "mean_text_length": 441.5
+      },
+      "B": {
+        "n": 539,
+        "positive": 131,
+        "negative": 408,
+        "positive_rate": 0.243,
+        "mean_text_length": 431.7
+      },
+      "C": {
+        "n": 472,
+        "positive": 108,
+        "negative": 364,
+        "positive_rate": 0.2288,
+        "mean_text_length": 393.0
+      },
+      "D": {
+        "n": 523,
+        "positive": 117,
+        "negative": 406,
+        "positive_rate": 0.2237,
+        "mean_text_length": 470.9
+      }
+    },
+    "text_length": {
+      "mean": 435.1,
+      "median": 434.0,
+      "min": 162,
+      "max": 705
+    },
+    "columns": [
+      "sample_id",
+      "record_id",
+      "category",
+      "layout",
+      "name",
+      "education",
+      "school",
+      "major",
+      "grad_year",
+      "years",
+      "skills_json",
+      "projects_json",
+      "certs_json",
+      "text",
+      "fit",
+      "label",
+      "skills",
+      "projects",
+      "certs",
+      "skills_count",
+      "projects_count",
+      "certs_count",
+      "text_length"
+    ]
   },
   "models": {
     "ml": {
@@ -18,144 +179,438 @@
       "selected_label": "线性 SVM",
       "metrics": {
         "LogisticRegression": {
-          "accuracy": 0.88,
-          "precision": 0.6571428571428571,
-          "recall": 1.0,
-          "f1": 0.7931034482758621,
-          "auc": 0.9734613212874081
+          "accuracy": 0.87,
+          "precision": 0.6471,
+          "recall": 0.9565,
+          "f1": 0.7719,
+          "auc": 0.9673,
+          "confusion_matrix": {
+            "tn": 65,
+            "fp": 12,
+            "fn": 1,
+            "tp": 22
+          }
         },
         "CalibratedLinearSVC": {
-          "accuracy": 0.91,
-          "precision": 0.7916666666666666,
-          "recall": 0.8260869565217391,
-          "f1": 0.8085106382978724,
-          "auc": 0.9655561829474874
+          "accuracy": 0.89,
+          "precision": 0.7727,
+          "recall": 0.7391,
+          "f1": 0.7556,
+          "auc": 0.9644,
+          "confusion_matrix": {
+            "tn": 72,
+            "fp": 5,
+            "fn": 6,
+            "tp": 17
+          }
         },
         "MultinomialNB": {
-          "accuracy": 0.77,
-          "precision": 0.5,
-          "recall": 0.9565217391304348,
-          "f1": 0.6567164179104478,
-          "auc": 0.9345002823263693
+          "accuracy": 0.73,
+          "precision": 0.45,
+          "recall": 0.7826,
+          "f1": 0.5714,
+          "auc": 0.8645,
+          "confusion_matrix": {
+            "tn": 55,
+            "fp": 22,
+            "fn": 5,
+            "tp": 18
+          }
         },
         "RandomForest": {
           "accuracy": 0.89,
-          "precision": 0.7727272727272727,
-          "recall": 0.7391304347826086,
-          "f1": 0.7555555555555555,
-          "auc": 0.9658385093167702
-        }
-      },
-      "comparisons": {
-        "tfidf_with_hand": {
-          "accuracy": 0.88,
-          "precision": 0.6571428571428571,
-          "recall": 1.0,
-          "f1": 0.7931034482758621,
-          "auc": 0.9734613212874081
-        },
-        "count_with_hand": {
-          "accuracy": 0.87,
-          "precision": 0.7083333333333334,
-          "recall": 0.7391304347826086,
-          "f1": 0.723404255319149,
-          "auc": 0.9294184076792773
-        },
-        "tfidf_unweighted": {
-          "accuracy": 0.92,
           "precision": 0.8,
-          "recall": 0.8695652173913043,
-          "f1": 0.8333333333333333,
-          "auc": 0.9751552795031057
+          "recall": 0.6957,
+          "f1": 0.7442,
+          "auc": 0.9365,
+          "confusion_matrix": {
+            "tn": 73,
+            "fp": 4,
+            "fn": 7,
+            "tp": 16
+          }
         }
       },
-      "ranking": {
-        "base_rate": 0.23,
-        "n_test": 100,
-        "hit_at_10pct": 0.9,
-        "lift_at_10pct": 3.9130434782608696,
-        "hit_at_20pct": 0.85,
-        "lift_at_20pct": 3.695652173913043,
-        "hit_at_30pct": 0.6666666666666666,
-        "lift_at_30pct": 2.8985507246376807
-      },
-      "split": {
-        "train": 400,
-        "test": 100,
-        "positive_train": 92,
-        "positive_test": 23
-      }
-    },
-    "backend": {
-      "selected": "CalibratedLinearSVC",
-      "selected_label": "线性 SVM",
-      "metrics": {
+      "validation": {
         "LogisticRegression": {
-          "accuracy": 0.91,
-          "precision": 0.71875,
-          "recall": 1.0,
-          "f1": 0.8363636363636363,
-          "auc": 0.9949181253529079
+          "accuracy": 0.93,
+          "precision": 0.7857,
+          "recall": 0.9565,
+          "f1": 0.8627,
+          "auc": 0.9887,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 1,
+            "tp": 22
+          }
         },
         "CalibratedLinearSVC": {
-          "accuracy": 0.95,
-          "precision": 0.9090909090909091,
-          "recall": 0.8695652173913043,
-          "f1": 0.888888888888889,
-          "auc": 0.992094861660079
+          "accuracy": 0.94,
+          "precision": 0.9048,
+          "recall": 0.8261,
+          "f1": 0.8636,
+          "auc": 0.9825,
+          "confusion_matrix": {
+            "tn": 75,
+            "fp": 2,
+            "fn": 4,
+            "tp": 19
+          }
         },
         "MultinomialNB": {
-          "accuracy": 0.76,
-          "precision": 0.48936170212765956,
-          "recall": 1.0,
-          "f1": 0.6571428571428571,
-          "auc": 0.9593450028232637
+          "accuracy": 0.78,
+          "precision": 0.5128,
+          "recall": 0.8696,
+          "f1": 0.6452,
+          "auc": 0.8984,
+          "confusion_matrix": {
+            "tn": 58,
+            "fp": 19,
+            "fn": 3,
+            "tp": 20
+          }
         },
         "RandomForest": {
-          "accuracy": 0.91,
-          "precision": 0.8888888888888888,
-          "recall": 0.6956521739130435,
-          "f1": 0.7804878048780488,
-          "auc": 0.9816487859966121
+          "accuracy": 0.92,
+          "precision": 0.8571,
+          "recall": 0.7826,
+          "f1": 0.8182,
+          "auc": 0.9492,
+          "confusion_matrix": {
+            "tn": 74,
+            "fp": 3,
+            "fn": 5,
+            "tp": 18
+          }
+        }
+      },
+      "selected_params": {
+        "LogisticRegression": {
+          "C": 2.0
+        },
+        "CalibratedLinearSVC": {
+          "C": 1.0
+        },
+        "MultinomialNB": {
+          "alpha": 0.2
+        },
+        "RandomForest": {
+          "max_depth": 16,
+          "n_estimators": 200
         }
       },
       "comparisons": {
         "tfidf_with_hand": {
-          "accuracy": 0.91,
-          "precision": 0.71875,
-          "recall": 1.0,
-          "f1": 0.8363636363636363,
-          "auc": 0.9949181253529079
+          "accuracy": 0.87,
+          "precision": 0.6471,
+          "recall": 0.9565,
+          "f1": 0.7719,
+          "auc": 0.9673,
+          "confusion_matrix": {
+            "tn": 65,
+            "fp": 12,
+            "fn": 1,
+            "tp": 22
+          }
         },
         "count_with_hand": {
-          "accuracy": 0.92,
-          "precision": 0.8,
-          "recall": 0.8695652173913043,
-          "f1": 0.8333333333333333,
-          "auc": 0.9638622247317901
+          "accuracy": 0.85,
+          "precision": 0.6429,
+          "recall": 0.7826,
+          "f1": 0.7059,
+          "auc": 0.9497,
+          "confusion_matrix": {
+            "tn": 67,
+            "fp": 10,
+            "fn": 5,
+            "tp": 18
+          }
+        },
+        "tfidf_no_hand": {
+          "accuracy": 0.77,
+          "precision": 0.5,
+          "recall": 0.7391,
+          "f1": 0.5965,
+          "auc": 0.873,
+          "confusion_matrix": {
+            "tn": 60,
+            "fp": 17,
+            "fn": 6,
+            "tp": 17
+          }
         },
         "tfidf_unweighted": {
-          "accuracy": 0.97,
-          "precision": 1.0,
-          "recall": 0.8695652173913043,
-          "f1": 0.9302325581395349,
-          "auc": 0.9949181253529079
+          "accuracy": 0.9,
+          "precision": 0.7826,
+          "recall": 0.7826,
+          "f1": 0.7826,
+          "auc": 0.9684,
+          "confusion_matrix": {
+            "tn": 72,
+            "fp": 5,
+            "fn": 5,
+            "tp": 18
+          }
         }
       },
       "ranking": {
         "base_rate": 0.23,
         "n_test": 100,
         "hit_at_10pct": 1.0,
-        "lift_at_10pct": 4.3478260869565215,
-        "hit_at_20pct": 1.0,
-        "lift_at_20pct": 4.3478260869565215,
-        "hit_at_30pct": 0.7333333333333333,
-        "lift_at_30pct": 3.188405797101449
+        "lift_at_10pct": 4.3478,
+        "k_at_10pct": 10,
+        "hit_at_20pct": 0.85,
+        "lift_at_20pct": 3.6957,
+        "k_at_20pct": 20,
+        "hit_at_30pct": 0.6667,
+        "lift_at_30pct": 2.8986,
+        "k_at_30pct": 30,
+        "match": {
+          "base_rate": 0.23,
+          "n_test": 100,
+          "hit_at_10pct": 1.0,
+          "lift_at_10pct": 4.3478,
+          "k_at_10pct": 10,
+          "hit_at_20pct": 0.85,
+          "lift_at_20pct": 3.6957,
+          "k_at_20pct": 20,
+          "hit_at_30pct": 0.6667,
+          "lift_at_30pct": 2.8986,
+          "k_at_30pct": 30
+        },
+        "match_weights": {
+          "model": 0.5,
+          "similarity": 0.25,
+          "rule": 0.25
+        }
       },
       "split": {
-        "train": 400,
+        "train": 300,
+        "val": 100,
         "test": 100,
-        "positive_train": 92,
+        "positive_train": 69,
+        "positive_val": 23,
+        "positive_test": 23
+      }
+    },
+    "backend": {
+      "selected": "RandomForest",
+      "selected_label": "随机森林",
+      "metrics": {
+        "LogisticRegression": {
+          "accuracy": 0.91,
+          "precision": 0.7188,
+          "recall": 1.0,
+          "f1": 0.8364,
+          "auc": 0.9825,
+          "confusion_matrix": {
+            "tn": 68,
+            "fp": 9,
+            "fn": 0,
+            "tp": 23
+          }
+        },
+        "CalibratedLinearSVC": {
+          "accuracy": 0.9,
+          "precision": 0.7241,
+          "recall": 0.913,
+          "f1": 0.8077,
+          "auc": 0.9774,
+          "confusion_matrix": {
+            "tn": 69,
+            "fp": 8,
+            "fn": 2,
+            "tp": 21
+          }
+        },
+        "MultinomialNB": {
+          "accuracy": 0.73,
+          "precision": 0.4565,
+          "recall": 0.913,
+          "f1": 0.6087,
+          "auc": 0.891,
+          "confusion_matrix": {
+            "tn": 52,
+            "fp": 25,
+            "fn": 2,
+            "tp": 21
+          }
+        },
+        "RandomForest": {
+          "accuracy": 0.9,
+          "precision": 0.76,
+          "recall": 0.8261,
+          "f1": 0.7917,
+          "auc": 0.9548,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 4,
+            "tp": 19
+          }
+        }
+      },
+      "validation": {
+        "LogisticRegression": {
+          "accuracy": 0.85,
+          "precision": 0.625,
+          "recall": 0.8696,
+          "f1": 0.7273,
+          "auc": 0.9701,
+          "confusion_matrix": {
+            "tn": 65,
+            "fp": 12,
+            "fn": 3,
+            "tp": 20
+          }
+        },
+        "CalibratedLinearSVC": {
+          "accuracy": 0.87,
+          "precision": 0.6923,
+          "recall": 0.7826,
+          "f1": 0.7347,
+          "auc": 0.9497,
+          "confusion_matrix": {
+            "tn": 69,
+            "fp": 8,
+            "fn": 5,
+            "tp": 18
+          }
+        },
+        "MultinomialNB": {
+          "accuracy": 0.71,
+          "precision": 0.4375,
+          "recall": 0.913,
+          "f1": 0.5915,
+          "auc": 0.8475,
+          "confusion_matrix": {
+            "tn": 50,
+            "fp": 27,
+            "fn": 2,
+            "tp": 21
+          }
+        },
+        "RandomForest": {
+          "accuracy": 0.88,
+          "precision": 0.7391,
+          "recall": 0.7391,
+          "f1": 0.7391,
+          "auc": 0.9133,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 6,
+            "tp": 17
+          }
+        }
+      },
+      "selected_params": {
+        "LogisticRegression": {
+          "C": 2.0
+        },
+        "CalibratedLinearSVC": {
+          "C": 1.0
+        },
+        "MultinomialNB": {
+          "alpha": 1.0
+        },
+        "RandomForest": {
+          "max_depth": 16,
+          "n_estimators": 200
+        }
+      },
+      "comparisons": {
+        "tfidf_with_hand": {
+          "accuracy": 0.91,
+          "precision": 0.7188,
+          "recall": 1.0,
+          "f1": 0.8364,
+          "auc": 0.9825,
+          "confusion_matrix": {
+            "tn": 68,
+            "fp": 9,
+            "fn": 0,
+            "tp": 23
+          }
+        },
+        "count_with_hand": {
+          "accuracy": 0.87,
+          "precision": 0.6562,
+          "recall": 0.913,
+          "f1": 0.7636,
+          "auc": 0.9294,
+          "confusion_matrix": {
+            "tn": 66,
+            "fp": 11,
+            "fn": 2,
+            "tp": 21
+          }
+        },
+        "tfidf_no_hand": {
+          "accuracy": 0.8,
+          "precision": 0.5429,
+          "recall": 0.8261,
+          "f1": 0.6552,
+          "auc": 0.895,
+          "confusion_matrix": {
+            "tn": 61,
+            "fp": 16,
+            "fn": 4,
+            "tp": 19
+          }
+        },
+        "tfidf_unweighted": {
+          "accuracy": 0.91,
+          "precision": 0.7692,
+          "recall": 0.8696,
+          "f1": 0.8163,
+          "auc": 0.9819,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 3,
+            "tp": 20
+          }
+        }
+      },
+      "ranking": {
+        "base_rate": 0.23,
+        "n_test": 100,
+        "hit_at_10pct": 1.0,
+        "lift_at_10pct": 4.3478,
+        "k_at_10pct": 10,
+        "hit_at_20pct": 0.7,
+        "lift_at_20pct": 3.0435,
+        "k_at_20pct": 20,
+        "hit_at_30pct": 0.6667,
+        "lift_at_30pct": 2.8986,
+        "k_at_30pct": 30,
+        "match": {
+          "base_rate": 0.23,
+          "n_test": 100,
+          "hit_at_10pct": 1.0,
+          "lift_at_10pct": 4.3478,
+          "k_at_10pct": 10,
+          "hit_at_20pct": 0.7,
+          "lift_at_20pct": 3.0435,
+          "k_at_20pct": 20,
+          "hit_at_30pct": 0.7,
+          "lift_at_30pct": 3.0435,
+          "k_at_30pct": 30
+        },
+        "match_weights": {
+          "model": 0.5,
+          "similarity": 0.25,
+          "rule": 0.25
+        }
+      },
+      "split": {
+        "train": 300,
+        "val": 100,
+        "test": 100,
+        "positive_train": 69,
+        "positive_val": 23,
         "positive_test": 23
       }
     },
@@ -164,71 +619,218 @@
       "selected_label": "线性 SVM",
       "metrics": {
         "LogisticRegression": {
-          "accuracy": 0.88,
-          "precision": 0.6571428571428571,
+          "accuracy": 0.94,
+          "precision": 0.7931,
           "recall": 1.0,
-          "f1": 0.7931034482758621,
-          "auc": 0.9796725014116319
+          "f1": 0.8846,
+          "auc": 0.9881,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 0,
+            "tp": 23
+          }
         },
         "CalibratedLinearSVC": {
-          "accuracy": 0.96,
-          "precision": 0.88,
-          "recall": 0.9565217391304348,
-          "f1": 0.9166666666666666,
-          "auc": 0.9779785431959345
+          "accuracy": 0.92,
+          "precision": 0.8571,
+          "recall": 0.7826,
+          "f1": 0.8182,
+          "auc": 0.9814,
+          "confusion_matrix": {
+            "tn": 74,
+            "fp": 3,
+            "fn": 5,
+            "tp": 18
+          }
         },
         "MultinomialNB": {
-          "accuracy": 0.72,
-          "precision": 0.44680851063829785,
-          "recall": 0.9130434782608695,
-          "f1": 0.6,
-          "auc": 0.8848108413325805
+          "accuracy": 0.84,
+          "precision": 0.6,
+          "recall": 0.913,
+          "f1": 0.7241,
+          "auc": 0.9091,
+          "confusion_matrix": {
+            "tn": 63,
+            "fp": 14,
+            "fn": 2,
+            "tp": 21
+          }
         },
         "RandomForest": {
           "accuracy": 0.9,
-          "precision": 0.8095238095238095,
-          "recall": 0.7391304347826086,
-          "f1": 0.7727272727272727,
-          "auc": 0.9390175042348956
+          "precision": 0.8421,
+          "recall": 0.6957,
+          "f1": 0.7619,
+          "auc": 0.9582,
+          "confusion_matrix": {
+            "tn": 74,
+            "fp": 3,
+            "fn": 7,
+            "tp": 16
+          }
+        }
+      },
+      "validation": {
+        "LogisticRegression": {
+          "accuracy": 0.85,
+          "precision": 0.6053,
+          "recall": 1.0,
+          "f1": 0.7541,
+          "auc": 0.9802,
+          "confusion_matrix": {
+            "tn": 62,
+            "fp": 15,
+            "fn": 0,
+            "tp": 23
+          }
+        },
+        "CalibratedLinearSVC": {
+          "accuracy": 0.9,
+          "precision": 0.7097,
+          "recall": 0.9565,
+          "f1": 0.8148,
+          "auc": 0.9667,
+          "confusion_matrix": {
+            "tn": 68,
+            "fp": 9,
+            "fn": 1,
+            "tp": 22
+          }
+        },
+        "MultinomialNB": {
+          "accuracy": 0.75,
+          "precision": 0.4783,
+          "recall": 0.9565,
+          "f1": 0.6377,
+          "auc": 0.8978,
+          "confusion_matrix": {
+            "tn": 53,
+            "fp": 24,
+            "fn": 1,
+            "tp": 22
+          }
+        },
+        "RandomForest": {
+          "accuracy": 0.89,
+          "precision": 0.75,
+          "recall": 0.7826,
+          "f1": 0.766,
+          "auc": 0.9557,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 5,
+            "tp": 18
+          }
+        }
+      },
+      "selected_params": {
+        "LogisticRegression": {
+          "C": 2.0
+        },
+        "CalibratedLinearSVC": {
+          "C": 0.25
+        },
+        "MultinomialNB": {
+          "alpha": 0.2
+        },
+        "RandomForest": {
+          "max_depth": 16,
+          "n_estimators": 200
         }
       },
       "comparisons": {
         "tfidf_with_hand": {
-          "accuracy": 0.88,
-          "precision": 0.6571428571428571,
+          "accuracy": 0.94,
+          "precision": 0.7931,
           "recall": 1.0,
-          "f1": 0.7931034482758621,
-          "auc": 0.9796725014116319
+          "f1": 0.8846,
+          "auc": 0.9881,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 0,
+            "tp": 23
+          }
         },
         "count_with_hand": {
-          "accuracy": 0.85,
-          "precision": 0.625,
-          "recall": 0.8695652173913043,
-          "f1": 0.7272727272727273,
-          "auc": 0.9469226425748164
+          "accuracy": 0.89,
+          "precision": 0.75,
+          "recall": 0.7826,
+          "f1": 0.766,
+          "auc": 0.9554,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 5,
+            "tp": 18
+          }
+        },
+        "tfidf_no_hand": {
+          "accuracy": 0.84,
+          "precision": 0.6129,
+          "recall": 0.8261,
+          "f1": 0.7037,
+          "auc": 0.9046,
+          "confusion_matrix": {
+            "tn": 65,
+            "fp": 12,
+            "fn": 4,
+            "tp": 19
+          }
         },
         "tfidf_unweighted": {
           "accuracy": 0.94,
-          "precision": 0.8695652173913043,
-          "recall": 0.8695652173913043,
-          "f1": 0.8695652173913043,
-          "auc": 0.979107848673066
+          "precision": 0.8696,
+          "recall": 0.8696,
+          "f1": 0.8696,
+          "auc": 0.987,
+          "confusion_matrix": {
+            "tn": 74,
+            "fp": 3,
+            "fn": 3,
+            "tp": 20
+          }
         }
       },
       "ranking": {
         "base_rate": 0.23,
         "n_test": 100,
         "hit_at_10pct": 0.9,
-        "lift_at_10pct": 3.9130434782608696,
+        "lift_at_10pct": 3.913,
+        "k_at_10pct": 10,
         "hit_at_20pct": 0.9,
-        "lift_at_20pct": 3.9130434782608696,
-        "hit_at_30pct": 0.7666666666666667,
-        "lift_at_30pct": 3.3333333333333335
+        "lift_at_20pct": 3.913,
+        "k_at_20pct": 20,
+        "hit_at_30pct": 0.7667,
+        "lift_at_30pct": 3.3333,
+        "k_at_30pct": 30,
+        "match": {
+          "base_rate": 0.23,
+          "n_test": 100,
+          "hit_at_10pct": 1.0,
+          "lift_at_10pct": 4.3478,
+          "k_at_10pct": 10,
+          "hit_at_20pct": 0.9,
+          "lift_at_20pct": 3.913,
+          "k_at_20pct": 20,
+          "hit_at_30pct": 0.7667,
+          "lift_at_30pct": 3.3333,
+          "k_at_30pct": 30
+        },
+        "match_weights": {
+          "model": 0.5,
+          "similarity": 0.25,
+          "rule": 0.25
+        }
       },
       "split": {
-        "train": 400,
+        "train": 300,
+        "val": 100,
         "test": 100,
-        "positive_train": 92,
+        "positive_train": 69,
+        "positive_val": 23,
         "positive_test": 23
       }
     },
@@ -237,71 +839,218 @@
       "selected_label": "线性 SVM",
       "metrics": {
         "LogisticRegression": {
-          "accuracy": 0.85,
-          "precision": 0.6111111111111112,
-          "recall": 0.9565217391304348,
-          "f1": 0.7457627118644068,
-          "auc": 0.9700734048560136
+          "accuracy": 0.93,
+          "precision": 0.7857,
+          "recall": 0.9565,
+          "f1": 0.8627,
+          "auc": 0.9881,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 1,
+            "tp": 22
+          }
         },
         "CalibratedLinearSVC": {
-          "accuracy": 0.89,
-          "precision": 0.7,
-          "recall": 0.9130434782608695,
-          "f1": 0.7924528301886793,
-          "auc": 0.9548277809147374
+          "accuracy": 0.94,
+          "precision": 0.8696,
+          "recall": 0.8696,
+          "f1": 0.8696,
+          "auc": 0.9814,
+          "confusion_matrix": {
+            "tn": 74,
+            "fp": 3,
+            "fn": 3,
+            "tp": 20
+          }
         },
         "MultinomialNB": {
-          "accuracy": 0.61,
-          "precision": 0.3620689655172414,
-          "recall": 0.9130434782608695,
-          "f1": 0.5185185185185185,
-          "auc": 0.8622247317899492
+          "accuracy": 0.86,
+          "precision": 0.6452,
+          "recall": 0.8696,
+          "f1": 0.7407,
+          "auc": 0.917,
+          "confusion_matrix": {
+            "tn": 66,
+            "fp": 11,
+            "fn": 3,
+            "tp": 20
+          }
         },
         "RandomForest": {
-          "accuracy": 0.9,
-          "precision": 0.76,
-          "recall": 0.8260869565217391,
-          "f1": 0.7916666666666667,
-          "auc": 0.956239412761152
+          "accuracy": 0.93,
+          "precision": 0.9,
+          "recall": 0.7826,
+          "f1": 0.8372,
+          "auc": 0.9712,
+          "confusion_matrix": {
+            "tn": 75,
+            "fp": 2,
+            "fn": 5,
+            "tp": 18
+          }
+        }
+      },
+      "validation": {
+        "LogisticRegression": {
+          "accuracy": 0.91,
+          "precision": 0.7188,
+          "recall": 1.0,
+          "f1": 0.8364,
+          "auc": 0.9774,
+          "confusion_matrix": {
+            "tn": 68,
+            "fp": 9,
+            "fn": 0,
+            "tp": 23
+          }
+        },
+        "CalibratedLinearSVC": {
+          "accuracy": 0.93,
+          "precision": 0.8077,
+          "recall": 0.913,
+          "f1": 0.8571,
+          "auc": 0.9695,
+          "confusion_matrix": {
+            "tn": 72,
+            "fp": 5,
+            "fn": 2,
+            "tp": 21
+          }
+        },
+        "MultinomialNB": {
+          "accuracy": 0.75,
+          "precision": 0.4762,
+          "recall": 0.8696,
+          "f1": 0.6154,
+          "auc": 0.873,
+          "confusion_matrix": {
+            "tn": 55,
+            "fp": 22,
+            "fn": 3,
+            "tp": 20
+          }
+        },
+        "RandomForest": {
+          "accuracy": 0.92,
+          "precision": 0.8947,
+          "recall": 0.7391,
+          "f1": 0.8095,
+          "auc": 0.9565,
+          "confusion_matrix": {
+            "tn": 75,
+            "fp": 2,
+            "fn": 6,
+            "tp": 17
+          }
+        }
+      },
+      "selected_params": {
+        "LogisticRegression": {
+          "C": 2.0
+        },
+        "CalibratedLinearSVC": {
+          "C": 0.5
+        },
+        "MultinomialNB": {
+          "alpha": 0.2
+        },
+        "RandomForest": {
+          "max_depth": null,
+          "n_estimators": 200
         }
       },
       "comparisons": {
         "tfidf_with_hand": {
-          "accuracy": 0.85,
-          "precision": 0.6111111111111112,
-          "recall": 0.9565217391304348,
-          "f1": 0.7457627118644068,
-          "auc": 0.9700734048560136
+          "accuracy": 0.93,
+          "precision": 0.7857,
+          "recall": 0.9565,
+          "f1": 0.8627,
+          "auc": 0.9881,
+          "confusion_matrix": {
+            "tn": 71,
+            "fp": 6,
+            "fn": 1,
+            "tp": 22
+          }
         },
         "count_with_hand": {
-          "accuracy": 0.78,
-          "precision": 0.5135135135135135,
-          "recall": 0.8260869565217391,
-          "f1": 0.6333333333333333,
-          "auc": 0.88085827216262
+          "accuracy": 0.89,
+          "precision": 0.7308,
+          "recall": 0.8261,
+          "f1": 0.7755,
+          "auc": 0.9548,
+          "confusion_matrix": {
+            "tn": 70,
+            "fp": 7,
+            "fn": 4,
+            "tp": 19
+          }
+        },
+        "tfidf_no_hand": {
+          "accuracy": 0.88,
+          "precision": 0.6897,
+          "recall": 0.8696,
+          "f1": 0.7692,
+          "auc": 0.9209,
+          "confusion_matrix": {
+            "tn": 68,
+            "fp": 9,
+            "fn": 3,
+            "tp": 20
+          }
         },
         "tfidf_unweighted": {
-          "accuracy": 0.9,
-          "precision": 0.76,
-          "recall": 0.8260869565217391,
-          "f1": 0.7916666666666667,
-          "auc": 0.9672501411631846
+          "accuracy": 0.94,
+          "precision": 0.84,
+          "recall": 0.913,
+          "f1": 0.875,
+          "auc": 0.987,
+          "confusion_matrix": {
+            "tn": 73,
+            "fp": 4,
+            "fn": 2,
+            "tp": 21
+          }
         }
       },
       "ranking": {
         "base_rate": 0.23,
         "n_test": 100,
-        "hit_at_10pct": 1.0,
-        "lift_at_10pct": 4.3478260869565215,
-        "hit_at_20pct": 0.75,
-        "lift_at_20pct": 3.260869565217391,
-        "hit_at_30pct": 0.7,
-        "lift_at_30pct": 3.043478260869565
+        "hit_at_10pct": 0.9,
+        "lift_at_10pct": 3.913,
+        "k_at_10pct": 10,
+        "hit_at_20pct": 0.9,
+        "lift_at_20pct": 3.913,
+        "k_at_20pct": 20,
+        "hit_at_30pct": 0.7333,
+        "lift_at_30pct": 3.1884,
+        "k_at_30pct": 30,
+        "match": {
+          "base_rate": 0.23,
+          "n_test": 100,
+          "hit_at_10pct": 1.0,
+          "lift_at_10pct": 4.3478,
+          "k_at_10pct": 10,
+          "hit_at_20pct": 0.9,
+          "lift_at_20pct": 3.913,
+          "k_at_20pct": 20,
+          "hit_at_30pct": 0.7333,
+          "lift_at_30pct": 3.1884,
+          "k_at_30pct": 30
+        },
+        "match_weights": {
+          "model": 0.5,
+          "similarity": 0.25,
+          "rule": 0.25
+        }
       },
       "split": {
-        "train": 400,
+        "train": 300,
+        "val": 100,
         "test": 100,
-        "positive_train": 92,
+        "positive_train": 69,
+        "positive_val": 23,
         "positive_test": 23
       }
     }
@@ -366,6 +1115,19 @@
           "projects": 1.0,
           "certs": 1.0
         }
+      },
+      "D": {
+        "n": 80,
+        "accuracy": {
+          "name": 1.0,
+          "education": 1.0,
+          "school": 1.0,
+          "major": 1.0,
+          "years": 1.0,
+          "skills": 1.0,
+          "projects": 1.0,
+          "certs": 1.0
+        }
       }
     },
     "by_category": {
@@ -410,14 +1172,46 @@
         "certs": 1.0
       }
     },
-    "total_samples": 240,
+    "total_samples": 320,
     "layouts": [
       "A 标准标题式",
       "B 方括号标签式",
-      "C 技能前置式"
-    ]
+      "C 技能前置式",
+      "D 竖线表格式"
+    ],
+    "evaluation_set": "程序合成、带字段真值的脱敏基准样本（非人工标注的真实简历）"
   },
-  "imbalance_handling": "逻辑回归/线性SVM/随机森林使用 class_weight='balanced'；朴素贝叶斯使用类别均衡样本权重",
+  "document_extraction": {
+    "total_files": 32,
+    "text_extracted": 32,
+    "core_fields_present": 32,
+    "core_fields": [
+      "name",
+      "education",
+      "school",
+      "major",
+      "skills"
+    ],
+    "by_format": {
+      "txt": {
+        "total": 12,
+        "text_extracted": 12,
+        "fields_present": 12
+      },
+      "docx": {
+        "total": 12,
+        "text_extracted": 12,
+        "fields_present": 12
+      },
+      "pdf": {
+        "total": 8,
+        "text_extracted": 8,
+        "fields_present": 8
+      }
+    },
+    "note": "示例文件检查文本抽取与 5 个核心字段（姓名、学历、院校、专业、技能）非空，不等同于人工标注准确率；项目/证书为可选经历，不纳入本项"
+  },
+  "imbalance_handling": "逻辑回归/线性SVM/随机森林使用 class_weight='balanced'；朴素贝叶斯使用类别均衡样本权重；并对比逻辑回归加权与不加权结果",
   "feature_settings": {
     "text": "TF-IDF（jieba 分词，1-2gram，min_df=2，max_features=8000）",
     "hand": [
@@ -434,5 +1228,44 @@
       "similarity": 0.25,
       "rule": 0.25
     }
+  },
+  "training_config": {
+    "split": "每类按 60%/20%/20% 分层划分训练/验证/测试集",
+    "tuning": "在各模型专属网格上用验证集按 F1 优先、AUC 次之选参，再用训练+验证集重训并在测试集评估",
+    "selection_rule": "验证集 F1 优先，AUC 次之；测试集仅用于最终评估",
+    "param_grids": {
+      "LogisticRegression": {
+        "C": [
+          0.2,
+          0.5,
+          1.0,
+          2.0
+        ]
+      },
+      "CalibratedLinearSVC": {
+        "C": [
+          0.25,
+          0.5,
+          1.0
+        ]
+      },
+      "MultinomialNB": {
+        "alpha": [
+          0.2,
+          0.5,
+          1.0
+        ]
+      },
+      "RandomForest": {
+        "n_estimators": [
+          200
+        ],
+        "max_depth": [
+          null,
+          16
+        ]
+      }
+    },
+    "seed": 42
   }
 }

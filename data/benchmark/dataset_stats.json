@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-22 10:22:19",
+  "dataset_version": "benchmark-v1",
+  "source": "合成脱敏简历（程序生成，非真实简历）",
+  "label_definition": "按综合拟合度排序，前 0.23 记为正样本",
+  "seed": 42,
+  "n_per_category": 500,
+  "positive_rate": 0.23,
+  "layouts": [
+    "A 标准标题式",
+    "B 方括号标签式",
+    "C 技能前置式",
+    "D 竖线表格式"
+  ],
+  "raw_rows": 2020,
+  "clean_rows": 2000,
+  "duplicates_removed": 20,
+  "empty_text_removed": 0,
+  "invalid_labels_removed": 0,
+  "invalid_json_before": 0,
+  "missing_before": {
+    "text": 0,
+    "name": 0,
+    "education": 0,
+    "school": 0,
+    "major": 0,
+    "category": 0,
+    "layout": 0,
+    "grad_year": 0,
+    "years": 0,
+    "fit": 0,
+    "label": 0,
+    "skills_json": 5,
+    "projects_json": 348,
+    "certs_json": 338
+  },
+  "missing_after": {
+    "text": 0,
+    "name": 0,
+    "education": 0,
+    "school": 0,
+    "major": 0,
+    "category": 0,
+    "layout": 0,
+    "grad_year": 0,
+    "years": 0,
+    "fit": 0,
+    "label": 0
+  },
+  "label_counts": {
+    "positive": 460,
+    "negative": 1540,
+    "positive_rate": 0.23
+  },
+  "by_category": {
+    "ml": {
+      "n": 500,
+      "positive": 115,
+      "negative": 385,
+      "positive_rate": 0.23,
+      "mean_text_length": 439.2
+    },
+    "backend": {
+      "n": 500,
+      "positive": 115,
+      "negative": 385,
+      "positive_rate": 0.23,
+      "mean_text_length": 458.2
+    },
+    "data": {
+      "n": 500,
+      "positive": 115,
+      "negative": 385,
+      "positive_rate": 0.23,
+      "mean_text_length": 429.1
+    },
+    "frontend": {
+      "n": 500,
+      "positive": 115,
+      "negative": 385,
+      "positive_rate": 0.23,
+      "mean_text_length": 413.9
+    }
+  },
+  "by_layout": {
+    "A": {
+      "n": 466,
+      "positive": 104,
+      "negative": 362,
+      "positive_rate": 0.2232,
+      "mean_text_length": 441.5
+    },
+    "B": {
+      "n": 539,
+      "positive": 131,
+      "negative": 408,
+      "positive_rate": 0.243,
+      "mean_text_length": 431.7
+    },
+    "C": {
+      "n": 472,
+      "positive": 108,
+      "negative": 364,
+      "positive_rate": 0.2288,
+      "mean_text_length": 393.0
+    },
+    "D": {
+      "n": 523,
+      "positive": 117,
+      "negative": 406,
+      "positive_rate": 0.2237,
+      "mean_text_length": 470.9
+    }
+  },
+  "text_length": {
+    "mean": 435.1,
+    "median": 434.0,
+    "min": 162,
+    "max": 705
+  },
+  "columns": [
+    "sample_id",
+    "record_id",
+    "category",
+    "layout",
+    "name",
+    "education",
+    "school",
+    "major",
+    "grad_year",
+    "years",
+    "skills_json",
+    "projects_json",
+    "certs_json",
+    "text",
+    "fit",
+    "label",
+    "skills",
+    "projects",
+    "certs",
+    "skills_count",
+    "projects_count",
+    "certs_count",
+    "text_length"
+  ]
+}

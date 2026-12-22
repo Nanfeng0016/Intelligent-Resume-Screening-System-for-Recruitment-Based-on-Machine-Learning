@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""演示用脱敏简历数据生成器。
+"""合成脱敏简历数据生成器。
 
-说明：本项目不附带真实简历数据。训练与演示所用简历由本模块合成，
-姓名、学校、公司均为虚构，仅用于跑通“解析—特征—模型—排序”全链路。
+正式版说明：本项目不附带真实简历数据。训练与评估所用简历由本模块按固定
+随机种子合成，姓名、学校、公司均为虚构，不包含任何真实个人信息；生成结果
+可复现，并带有字段级真值与通过初筛标签，用于建立可审查的基线数据集。
 """
 import random
 
@@ -78,6 +79,7 @@ ROLE_TEXT = {
 
 EDU_POOL = ["大专", "本科", "本科", "本科", "硕士", "硕士", "博士"]
 OTHER_MAJORS = ["会计学", "市场营销", "汉语言文学", "机械工程", "英语", "工商管理", "电子商务"]
+LAYOUTS = ["A", "B", "C", "D"]
 
 
 def _rand_name(rng):
@@ -250,13 +252,14 @@ def _build_text(resume, layout, rng):
                        work=_work_text(rng, job, years), projects=projects_text,
                        skills=skills_text, certs=certs_text, self_eval=self_eval)
 
-    # 布局 C：技能前置、工作经历只给起止时间，需从日期推断年限
-    if years <= 0:
-        work_c = "应届毕业生，暂无正式工作经验。"
-    else:
-        work_c = "{:.0f}.07-2024.07  {}  {}\n{}".format(
-            2024 - years, rng.choice(COMPANIES), job["name"], ROLE_TEXT[resume["category"]])
-    return """{name}
+    if layout == "C":
+        # 布局 C：技能前置、工作经历只给起止时间，需从日期推断年限
+        if years <= 0:
+            work_c = "应届毕业生，暂无正式工作经验。"
+        else:
+            work_c = "{:.0f}.07-2024.07  {}  {}\n{}".format(
+                2024 - years, rng.choice(COMPANIES), job["name"], ROLE_TEXT[resume["category"]])
+        return """{name}
 求职意向：{job}
 
 专业技能
@@ -276,8 +279,34 @@ def _build_text(resume, layout, rng):
 
 自我评价
 {self_eval}""".format(name=name, job=job["title"], skills=skills_text, start=edu_start,
-                       end=grad_year, school=school, major=major, edu=edu, work=work_c,
-                       projects=projects_text, certs=certs_text, self_eval=self_eval)
+                        end=grad_year, school=school, major=major, edu=edu, work=work_c,
+                        projects=projects_text, certs=certs_text, self_eval=self_eval)
+
+    # 布局 D：表格/竖线分隔式，字段名与字段值用 | 分隔
+    return """姓名 | {name} | 最高学历 | {edu}
+求职意向 | {job} | 工作年限 | {years}年
+
+教育经历
+学校 | {school} | 专业 | {major} | 学历 | {edu} | 毕业时间 | {grad_year}年
+主修课程 | 数据结构、数据库原理、操作系统、计算机网络
+
+工作经历
+{work}
+
+项目经历
+{projects}
+
+专业技能
+{skills}
+
+证书与荣誉
+{certs}
+
+自我评价
+{self_eval}""".format(name=name, job=job["title"], edu=edu, years=years,
+                       school=school, major=major, grad_year=grad_year,
+                       work=_work_text(rng, job, years), projects=projects_text,
+                       skills=skills_text, certs=certs_text, self_eval=self_eval)
 
 
 def _compute_fit(resume, job, rng):
@@ -323,7 +352,7 @@ def generate_resume(category, rng, layout=None, overrides=None, base=None):
         "projects": _build_projects(rng, job, base),
         "certs": _build_certs(rng, base),
         "base": base,
-        "layout": layout or rng.choice(["A", "B", "C"]),
+        "layout": layout or rng.choice(LAYOUTS),
     }
     if overrides:
         resume.update(overrides)
@@ -344,11 +373,11 @@ def generate_dataset(category, n=500, seed=42, positive_rate=0.23):
     return rows
 
 
-def generate_extraction_samples(category, n=60, seed=7):
-    """生成用于“抽取结果 vs 人工标注”对比的样本，三种排版均衡覆盖。"""
+def generate_extraction_samples(category, n=80, seed=7):
+    """生成用于“抽取结果 vs 标注真值”对比的样本，四种排版均衡覆盖。"""
     rng = random.Random(seed)
     rows = []
     for i in range(n):
-        layout = ["A", "B", "C"][i % 3]
+        layout = LAYOUTS[i % len(LAYOUTS)]
         rows.append(generate_resume(category, rng, layout=layout))
     return rows

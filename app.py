@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""招聘简历智能筛选系统 · 演示版（Flask）。
+"""招聘简历智能筛选系统 · 正式版（Flask）。
 
 启动：python app.py
 浏览器访问：http://127.0.0.1:5000
@@ -545,7 +545,7 @@ def demo_init():
                     imported += 1
                 else:
                     errors.append(result.get("message", path.name))
-    msg = "已创建 {} 个演示岗位，导入 {} 份示例简历".format(created_jobs, imported)
+    msg = "已创建 {} 个示例岗位，导入 {} 份示例简历".format(created_jobs, imported)
     if errors:
         msg += "；{} 份失败：{}".format(len(errors), "；".join(errors[:3]))
     flash(msg, "success" if not errors else "warning")

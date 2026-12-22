@@ -9,7 +9,7 @@
   </div>
   <div class="page-actions">
     <form method="post" action="{{ url_for('demo_init') }}" class="inline-form">
-      <button type="submit" class="btn btn-ghost">一键初始化演示岗位</button>
+      <button type="submit" class="btn btn-ghost">一键初始化示例岗位</button>
     </form>
     <a class="btn btn-primary" href="{{ url_for('job_new') }}">＋ 新建岗位</a>
   </div>
@@ -71,10 +71,10 @@
 {% else %}
 <div class="empty-state">
   <h3>还没有岗位</h3>
-  <p>点击“一键初始化演示岗位”可自动创建 4 个示例岗位并导入示例简历；也可以手动创建岗位并粘贴 JD 自动解析。</p>
+  <p>点击“一键初始化示例岗位”可自动创建 4 个示例岗位并导入示例简历；也可以手动创建岗位并粘贴 JD 自动解析。</p>
   <div class="btn-row center">
     <form method="post" action="{{ url_for('demo_init') }}" class="inline-form">
-      <button type="submit" class="btn btn-primary">一键初始化演示岗位</button>
+      <button type="submit" class="btn btn-primary">一键初始化示例岗位</button>
     </form>
     <a class="btn btn-ghost" href="{{ url_for('job_new') }}">手动新建岗位</a>
   </div>
